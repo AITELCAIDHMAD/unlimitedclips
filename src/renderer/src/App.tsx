@@ -12,16 +12,23 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from '@/components/ui/sidebar'
+
+import { useAppStore } from '@renderer/context/zustend'
 import { PricingModal } from '@renderer/modals/pricingModal'
-import { FileText, Home, Settings, Video } from 'lucide-react'
-import { lazy, Suspense, useState } from 'react'
-import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { FileText, Home, Key, Settings } from 'lucide-react'
+import { lazy, Suspense, useEffect } from 'react'
+import { NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { Tooltip } from 'react-tooltip'
+
+import logoDark from '@renderer/assets/logo-dark.png'
+import logoLight from '@renderer/assets/logo-light.png'
+
 
 // Lazy load pages
 const HomePage = lazy(() => import('./pages/HomePage'))
 const VideosPage = lazy(() => import('./pages/VideosPage'))
 const ProjectsPage = lazy(() => import('./pages/ProjectsPage'))
+const LicensePage = lazy(() => import('./pages/LicensePage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 
 // Loading component
@@ -38,18 +45,45 @@ function PageLoader(): React.JSX.Element {
 
 function App(): React.JSX.Element {
   const location = useLocation()
+  const theme = useAppStore((state) => state.theme)
+
+  // Apply theme to document
+  useEffect(() => {
+    const root = document.documentElement
+    root.classList.remove('light', 'dark')
+
+    root.classList.add(theme)
+  }, [theme])
+
+  // Listen for system theme changes when theme is set to 'system'
+  useEffect(() => {
 
 
-  const [isPricingModalOpen, setIsPricingModalOpen] = useState(false)
 
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+    const handleChange = (e: MediaQueryListEvent) => {
+      const root = document.documentElement
+      root.classList.remove('light', 'dark')
+      root.classList.add(e.matches ? 'dark' : 'light')
+    }
+
+    mediaQuery.addEventListener('change', handleChange)
+    return () => mediaQuery.removeEventListener('change', handleChange)
+  }, [theme])
+
+
+  const navigate = useNavigate()
 
   return (
     <>
       <SidebarProvider>
         <Sidebar collapsible="icon">
-          <SidebarHeader className="border-b border-sidebar-border">
+          <SidebarHeader className="border-b border-sidebar-border cursor-pointer" onClick={() => {
+            navigate('/')
+
+          }}>
             <div className="flex items-center gap-[8px] px-[8px] py-[8px]">
-              <Video className="h-[24px] w-[24px]" />
+              <img className="h-[24px] w-[24px]" src={theme === 'dark' ? logoDark : logoLight} />
               <span className="font-semibold text-[16px] group-data-[collapsible=icon]:hidden">
                 UnlimitedClips
               </span>
@@ -72,18 +106,7 @@ function App(): React.JSX.Element {
                       </NavLink>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      asChild
-                      tooltip="Videos"
-                      isActive={location.pathname === '/videos'}
-                    >
-                      <NavLink to="/videos">
-                        <Video />
-                        <span>Videos</span>
-                      </NavLink>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
+
                   <SidebarMenuItem>
                     <SidebarMenuButton
                       asChild
@@ -93,6 +116,20 @@ function App(): React.JSX.Element {
                       <NavLink to="/projects">
                         <FileText />
                         <span>Projects</span>
+                      </NavLink>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+
+
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      asChild
+                      tooltip="License"
+                      isActive={location.pathname === '/license'}
+                    >
+                      <NavLink to="/license">
+                        <Key />
+                        <span>Licenses</span>
                       </NavLink>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -124,6 +161,7 @@ function App(): React.JSX.Element {
               {location.pathname === '/' && 'Dashboard'}
               {location.pathname === '/videos' && 'Videos'}
               {location.pathname === '/projects' && 'Projects'}
+              {location.pathname === '/license' && 'License'}
               {location.pathname === '/settings' && 'Settings'}
             </h1>
           </div>
@@ -133,6 +171,7 @@ function App(): React.JSX.Element {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/videos" element={<VideosPage />} />
                 <Route path="/projects" element={<ProjectsPage />} />
+                <Route path="/license" element={<LicensePage />} />
                 <Route path="/settings" element={<SettingsPage />} />
               </Routes>
             </Suspense>
@@ -142,7 +181,7 @@ function App(): React.JSX.Element {
       </SidebarProvider>
 
 
-      <PricingModal open={isPricingModalOpen} onOpenChange={setIsPricingModalOpen} />
+      <PricingModal open={false} onOpenChange={() => { }} />
     </>
   )
 }
