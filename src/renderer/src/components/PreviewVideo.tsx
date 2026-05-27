@@ -1,14 +1,11 @@
-import { useState } from 'react'
-import { Select } from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogBody, DialogFooter } from '@/components/ui/dialog'
-import { cn } from '@/lib/utils'
-import { Download } from 'lucide-react'
+import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Select } from '@/components/ui/select'
+import { useAppStore } from '@renderer/context/zustend'
+import { Download, Loader2 } from 'lucide-react'
+import { useState } from 'react'
 
-interface PreviewVideoProps {
-  videoClips?: string[]
-  className?: string
-}
+
 
 type Platform = 'tiktok' | 'instagram' | 'youtube'
 
@@ -25,14 +22,18 @@ const platformStyles: Record<Platform, { aspectRatio: string; name: string }> = 
   youtube: { aspectRatio: '9/16', name: 'YouTube Shorts' }
 }
 
-export function PreviewVideo({ videoClips = [], className }: PreviewVideoProps): React.JSX.Element {
+export function PreviewVideo(): React.JSX.Element {
   const [platform, setPlatform] = useState<Platform>('tiktok')
   const [selectedClip, setSelectedClip] = useState<{ src: string | null; index: number } | null>(null)
   const [isDownloadingAll, setIsDownloadingAll] = useState(false)
-  
+
+
+
+  const videoClips = [];
+
   // Show 5 frames, use placeholders if fewer clips
   const frames = Array.from({ length: 5 }, (_, i) => videoClips[i] || null)
-  
+
   // Count available clips
   const availableClips = videoClips.filter(clip => clip).length
 
@@ -85,21 +86,15 @@ export function PreviewVideo({ videoClips = [], className }: PreviewVideoProps):
   }
 
   return (
-    <div className={cn('space-y-[24px]', className)}>
+    <div className="space-y-[24px]">
       {/* Platform Selector */}
       <div className="space-y-[8px]">
-        <label htmlFor="platform-select" className="text-[14px] font-medium">
-          Preview Platform
-        </label>
+
         <Select
-          id="platform-select"
-          options={platformOptions}
           value={platform}
-          onChange={(e) => setPlatform(e.target.value as Platform)}
+          onValueChange={(value: Platform) => setPlatform(value)}
         />
-        <p className="text-[12px] text-muted-foreground">
-          Choose how your clips will appear on different platforms
-        </p>
+
       </div>
 
       {/* iPhone Frames Grid */}
@@ -109,8 +104,8 @@ export function PreviewVideo({ videoClips = [], className }: PreviewVideoProps):
             Preview - {platformStyles[platform].name}
           </h3>
           {availableClips > 0 && (
-            <Button 
-              onClick={handleDownloadAll} 
+            <Button
+              onClick={handleDownloadAll}
               disabled={isDownloadingAll}
               size="sm"
             >
@@ -143,7 +138,7 @@ export function PreviewVideo({ videoClips = [], className }: PreviewVideoProps):
               <div className="relative bg-black rounded-[48px] p-[12px] shadow-2xl border-[4px] border-gray-800">
                 {/* Notch */}
                 <div className="absolute top-[12px] left-1/2 -translate-x-1/2 w-[80px] h-[28px] bg-black rounded-b-[16px] z-10 border-x-[3px] border-b-[3px] border-gray-800" />
-                
+
                 {/* Screen */}
                 <div
                   className="relative bg-white rounded-[36px] overflow-hidden w-[280px]"
@@ -201,6 +196,8 @@ interface IPhoneFrameProps {
 }
 
 function IPhoneFrame({ videoSrc, index, aspectRatio, onClick }: IPhoneFrameProps): React.JSX.Element {
+  const workStarted = useAppStore((state) => state.workStarted)
+
   return (
     <div className="flex flex-col items-center gap-[8px]">
       {/* iPhone Frame Container */}
@@ -210,7 +207,7 @@ function IPhoneFrame({ videoSrc, index, aspectRatio, onClick }: IPhoneFrameProps
       >
         {/* Notch */}
         <div className="absolute top-[8px] left-1/2 -translate-x-1/2 w-[60px] h-[20px] bg-black rounded-b-[12px] z-10 border-x-[2px] border-b-[2px] border-gray-800" />
-        
+
         {/* Screen */}
         <div
           className="relative bg-white rounded-[24px] overflow-hidden w-[140px]"
@@ -226,13 +223,26 @@ function IPhoneFrame({ videoSrc, index, aspectRatio, onClick }: IPhoneFrameProps
               playsInline
             />
           ) : (
+
             <div className="w-full h-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
-              <div className="text-center p-[16px]">
-                <div className="w-[48px] h-[48px] mx-auto mb-[8px] rounded-full bg-gray-300 flex items-center justify-center">
-                  <span className="text-[20px] font-bold text-gray-500">{index}</span>
+              {workStarted ? (
+                <div className="flex items-center text-sm font-medium text-gray-600">
+                  <Loader2 className="h-[16px] w-[16px] mr-[8px] animate-spin" />
+                  Processing...
                 </div>
-                <p className="text-[10px] text-gray-500 font-medium">No clip</p>
-              </div>
+              ) : (
+                <div className="text-center p-[16px]">
+                  <div className="w-[48px] h-[48px] mx-auto mb-[8px] rounded-full bg-gray-300 flex items-center justify-center">
+                    <span className="text-[20px] font-bold text-gray-500">
+                      {index}
+                    </span>
+                  </div>
+
+                  <p className="text-[10px] text-gray-500 font-medium">
+                    No clip
+                  </p>
+                </div>
+              )}
             </div>
           )}
         </div>

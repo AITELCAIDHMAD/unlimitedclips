@@ -15,7 +15,7 @@ import {
 
 import { useAppStore } from '@renderer/context/zustend'
 import { PricingModal } from '@renderer/modals/pricingModal'
-import { FileText, Home, Key, Settings } from 'lucide-react'
+import { FileText, Key, Settings, Video } from 'lucide-react'
 import { lazy, Suspense, useEffect } from 'react'
 import { NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { Tooltip } from 'react-tooltip'
@@ -97,12 +97,12 @@ function App(): React.JSX.Element {
                   <SidebarMenuItem>
                     <SidebarMenuButton
                       asChild
-                      tooltip="Home"
+                      tooltip="Generate Clips"
                       isActive={location.pathname === '/'}
                     >
                       <NavLink to="/">
-                        <Home />
-                        <span>Home</span>
+                        <Video />
+                        <span>Generate Clips</span>
                       </NavLink>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -157,13 +157,7 @@ function App(): React.JSX.Element {
         <main className="flex-1 overflow-auto">
           <div className="flex items-center gap-[8px] border-b border-border p-[8px]">
             <SidebarTrigger />
-            <h1 className="text-[18px] font-semibold">
-              {location.pathname === '/' && 'Dashboard'}
-              {location.pathname === '/videos' && 'Videos'}
-              {location.pathname === '/projects' && 'Projects'}
-              {location.pathname === '/license' && 'License'}
-              {location.pathname === '/settings' && 'Settings'}
-            </h1>
+
           </div>
           <div className="p-[16px]">
             <Suspense fallback={<PageLoader />}>
