@@ -199,7 +199,7 @@ function IPhoneFrame({ videoSrc, index, aspectRatio, onClick }: IPhoneFrameProps
   const workStarted = useAppStore((state) => state.workStarted)
 
   return (
-    <div className="flex flex-col items-center gap-[8px]">
+    <div id="clips-preview" className="flex flex-col items-center gap-[8px]">
       {/* iPhone Frame Container */}
       <button
         onClick={onClick}

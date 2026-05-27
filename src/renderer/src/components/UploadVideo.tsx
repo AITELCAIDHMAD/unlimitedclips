@@ -1,25 +1,50 @@
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
 import { useAppStore } from '@renderer/context/zustend'
-import { Link as LinkIcon, Play, Upload, X } from 'lucide-react'
+import { AlertCircle, Link as LinkIcon, Play, Upload, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 
 import ReactPlayer from 'react-player'
 
-type InputMode = 'upload' | 'url'
-
 export function UploadVideo(): React.JSX.Element {
-  const [mode, setMode] = useState<InputMode>('upload')
   const [url, setUrl] = useState('')
   const [isLoading, setIsLoading] = useState(false)
-  const [videoUrl, setVideoUrl] = useState<string>('')
+  const [urlError, setUrlError] = useState<string>('')
 
   const workStarted = useAppStore((state) => state.workStarted)
   const setWorkStarted = useAppStore((state) => state.setWorkStarted)
 
   const setCurrentVideoPath = useAppStore((state) => state.setCurrentVideoPath)
   const currentVideoPath = useAppStore((state) => state.currentVideoPath)
+
+
+
+
+  const handleStartProcess = (): void => {
+    setWorkStarted(true);
+    // scroll to clips-preview
+    document?.getElementById('clips-preview')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+
+
+  }
+
+  // URL validation function
+  const isValidUrl = (urlString: string): boolean => {
+    try {
+      const trimmed = urlString.trim()
+      if (!trimmed) return false
+
+      // Check if it's a valid URL
+      const url = new URL(trimmed)
+
+      // Check if it has http or https protocol
+      if (!url.protocol.startsWith('http')) return false
+
+      return true
+    } catch {
+      return false
+    }
+  }
 
   // Helper function to convert file path to proper URL for video element
   const getVideoUrl = (path: string | null): string => {
@@ -36,17 +61,32 @@ export function UploadVideo(): React.JSX.Element {
     return "file://" + path
   }
 
-  // Update video URL whenever currentVideoPath changes
+  // Auto-validate and preview URL when pasted or changed
   useEffect(() => {
-    if (currentVideoPath) {
-      const url = getVideoUrl(currentVideoPath)
-      console.log('Original path:', currentVideoPath)
-      console.log('Converted URL:', url)
-      setVideoUrl(url)
-    } else {
-      setVideoUrl('')
+    const trimmedUrl = url.trim()
+
+    // Clear error if input is empty
+    if (!trimmedUrl) {
+      setUrlError('')
+      return
     }
-  }, [currentVideoPath])
+
+    // Validate URL format
+    if (isValidUrl(trimmedUrl)) {
+      setUrlError('')
+      setCurrentVideoPath(trimmedUrl)
+
+      // Scroll to video preview
+
+
+      document?.getElementById('video-preview')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+
+
+    } else {
+      // Set error for invalid URL
+      setUrlError('Please enter a valid URL starting with http:// or https://')
+    }
+  }, [url, setCurrentVideoPath])
 
 
 
@@ -69,11 +109,8 @@ export function UploadVideo(): React.JSX.Element {
         const filePath = result.filePaths[0]
         setCurrentVideoPath(filePath || null)
 
-        // scroll to video preview
-        const videoPreview = document.getElementById('video-preview')
-        if (videoPreview) {
-          videoPreview.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        }
+        document?.getElementById('video-preview')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+
       }
     } catch (error) {
       console.error('Error selecting file:', error)
@@ -82,77 +119,53 @@ export function UploadVideo(): React.JSX.Element {
     }
   }
 
-  const handleUrlSubmit = (): void => {
-    if (url.trim()) {
-      const trimmedUrl = url.trim()
-      setCurrentVideoPath(trimmedUrl)
-    }
-  }
-
   return (
     <div className="space-y-[12px]">
-      {/* Mode Selector */}
-      <div className="flex gap-[4px] p-[2px] bg-muted rounded-md">
-        <button
-          onClick={() => setMode('upload')}
-          className={cn(
-            'flex-1 flex items-center justify-center gap-[6px] px-[12px] py-[6px] rounded-sm text-[13px] font-medium transition-colors',
-            mode === 'upload'
-              ? 'bg-background text-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground'
-          )}
-        >
-          <Upload className="h-[14px] w-[14px]" />
-          Upload Video
-        </button>
-        <button
-          onClick={() => setMode('url')}
-          className={cn(
-            'flex-1 flex items-center justify-center gap-[6px] px-[12px] py-[6px] rounded-sm text-[13px] font-medium transition-colors',
-            mode === 'url'
-              ? 'bg-background text-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground'
-          )}
-        >
-          <LinkIcon className="h-[14px] w-[14px]" />
-          Video URL
-        </button>
-      </div>
-
-      {/* Upload Mode */}
-      {mode === 'upload' && (
+      {/* Unified Upload and URL Input */}
+      <div className="space-y-[12px] shadow-md rounded-lg p-[16px] border border-border">
+        {/* Upload Section */}
         <div className="border border-dashed border-border rounded-md p-[16px] text-center">
           <div className="flex flex-col items-center gap-[8px]">
             <Upload className="h-[18px] w-[18px] text-muted-foreground" />
-
             <Button onClick={handleFileUpload} disabled={isLoading || workStarted} size="sm">
-              {isLoading ? 'Opening...' : currentVideoPath ? 'Change video' : 'Upload a video'}
+              {isLoading ? 'Opening...' : currentVideoPath ? 'Change video' : 'Upload video'}
             </Button>
           </div>
         </div>
-      )}
 
-      {/* URL Mode */}
-      {mode === 'url' && (
+        {/* Divider */}
+        <div className="relative">
+          <div className="absolute inset-0 flex items-center">
+            <span className="w-full border-t border-border" />
+          </div>
+          <div className="relative flex justify-center text-[12px] uppercase">
+            <span className="bg-background px-[8px] text-muted-foreground">or</span>
+          </div>
+        </div>
+
+        {/* URL Section */}
         <div className="space-y-[8px]">
+          <div className="flex items-center gap-[8px]">
+            <LinkIcon className="h-[14px] w-[14px] text-muted-foreground" />
+            <span className="text-[13px] font-medium text-foreground">Paste Video URL</span>
+          </div>
           <input
             id="video-url"
             type="url"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                handleUrlSubmit()
-              }
-            }}
             placeholder="https://example.com/video.mp4"
-            className="flex h-[36px] w-full rounded-md border border-input bg-background px-[10px] py-[6px] text-[13px] ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={workStarted}
+            className={`flex h-[36px] w-full rounded-md border ${urlError ? 'border-red-500 dark:border-red-500' : 'border-input'} bg-background px-[10px] py-[6px] text-[13px] ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 ${urlError ? 'focus-visible:ring-red-500' : 'focus-visible:ring-ring'} focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50`}
           />
-          <Button onClick={handleUrlSubmit} disabled={!url.trim()} className="w-full" size="sm">
-            Load URL
-          </Button>
+          {urlError && (
+            <div className="flex items-center gap-[6px] text-red-500 dark:text-red-400 text-[12px]">
+              <AlertCircle className="h-[14px] w-[14px]" />
+              <span>{urlError}</span>
+            </div>
+          )}
         </div>
-      )}
+      </div>
 
       {/* Video Preview */}
 
@@ -160,11 +173,11 @@ export function UploadVideo(): React.JSX.Element {
         <div className="space-y-[8px]">
           {!workStarted && <label className="text-[14px] font-medium">Video Preview</label>}
 
-          <div className="relative rounded-lg overflow-hidden bg-black border border-border">
+          <div id="video-preview" className="relative rounded-lg overflow-hidden bg-black border border-border">
             <ReactPlayer
-              id="video-preview"
+
               key={currentVideoPath}
-              src={(getVideoUrl(currentVideoPath || 'https://www.youtube.com/watch?v=QsADe9WuR40&list=RDMg-x1Mhjwgk&index=5'))}
+              src={(getVideoUrl(currentVideoPath || 'https://www.youtube.com/watch?v=d9mWh03Z0SA'))}
               controls
               width="100%"
               height="500px"
@@ -209,13 +222,14 @@ export function UploadVideo(): React.JSX.Element {
 
         {/* Start Process Button */}
         {currentVideoPath && <Button
+          id="cta-button"
           loading={workStarted}
-          onClick={() => setWorkStarted(true)}
-          className="w-full bg-[#FF8C00] hover:bg-[#FF8C00]/90 text-primary-foreground  dark:text-white font-bold pulse-button animate-pulse hover:animate-none"
+          onClick={() => handleStartProcess()}
+          className="w-full bg-[#FF8C00] hover:bg-[#FF8C00]/90 text-primary-foreground  dark:text-white font-bold "
           size="lg"
         >
           {!workStarted && <Play className="h-[18px] w-[18px] mr-[8px] text-white dark:text-white" />}
-          Generate Clips
+          Start Generating Clips
         </Button>
         }
       </div>
