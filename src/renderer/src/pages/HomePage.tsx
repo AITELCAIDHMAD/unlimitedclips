@@ -1,5 +1,6 @@
 import { UploadVideo } from '@/components/UploadVideo'
 import { PreviewVideo } from '@renderer/components/PreviewVideo'
+import { useAppStore } from '@renderer/context/zustend'
 import { useState } from 'react'
 
 interface HomePageProps { }
@@ -7,9 +8,18 @@ interface HomePageProps { }
 function HomePage(_props: HomePageProps): React.JSX.Element {
   const [selectedVideo, setSelectedVideo] = useState<string | null>(null)
 
+  const workStarted = useAppStore((state) => state.workStarted)
+  const setWorkStarted = useAppStore((state) => state.setWorkStarted)
+
   const handleVideoSelect = (path: string): void => {
-    setSelectedVideo(path)
+    setSelectedVideo(path);
+    setWorkStarted(true)
     console.log('Video selected:', path)
+  }
+
+  const handleStartProcess = (): void => {
+    setWorkStarted(true)
+    console.log('Start process')
   }
 
   return (
@@ -21,17 +31,7 @@ function HomePage(_props: HomePageProps): React.JSX.Element {
         </p>
       </div>
 
-      <UploadVideo onVideoSelect={handleVideoSelect} />
-
-      {selectedVideo && (
-        <div className="rounded-lg border border-border bg-muted/50 p-[16px]">
-          <h3 className="text-[14px] font-semibold mb-[8px]">Selected Video</h3>
-          <p className="text-[13px] text-muted-foreground break-all">{selectedVideo}</p>
-        </div>
-      )}
-
-
-
+      <UploadVideo />
       <PreviewVideo videoClips={selectedVideo ? [selectedVideo] : []} />
     </div>
   )

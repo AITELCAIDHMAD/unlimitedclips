@@ -1,20 +1,52 @@
-import { useState } from 'react'
-import { Upload, Link as LinkIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-
-interface UploadVideoProps {
-  onVideoSelect: (path: string) => void
-  className?: string
-}
+import { useAppStore } from '@renderer/context/zustend'
+import { Link as LinkIcon, Play, Upload } from 'lucide-react'
+import { useEffect, useState } from 'react'
 
 type InputMode = 'upload' | 'url'
 
-export function UploadVideo({ onVideoSelect, className }: UploadVideoProps): React.JSX.Element {
+export function UploadVideo(): React.JSX.Element {
   const [mode, setMode] = useState<InputMode>('upload')
   const [url, setUrl] = useState('')
-  const [selectedFile, setSelectedFile] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+  const [videoUrl, setVideoUrl] = useState<string>('')
+
+  const workStarted = useAppStore((state) => state.workStarted)
+  const setWorkStarted = useAppStore((state) => state.setWorkStarted)
+
+  const setCurrentVideoPath = useAppStore((state) => state.setCurrentVideoPath)
+  const currentVideoPath = useAppStore((state) => state.currentVideoPath)
+
+  // Helper function to convert file path to proper URL for video element
+  const getVideoUrl = (path: string | null): string => {
+    if (!path) return ''
+
+    if (
+      path.startsWith('http://') ||
+      path.startsWith('https://') ||
+      path.startsWith('file://')
+    ) {
+      return path
+    }
+
+    return "file://" + path
+  }
+
+  // Update video URL whenever currentVideoPath changes
+  useEffect(() => {
+    if (currentVideoPath) {
+      const url = getVideoUrl(currentVideoPath)
+      console.log('Original path:', currentVideoPath)
+      console.log('Converted URL:', url)
+      setVideoUrl(url)
+    } else {
+      setVideoUrl('')
+    }
+  }, [currentVideoPath])
+
+
+
 
   const handleFileUpload = async (): Promise<void> => {
     try {
@@ -32,8 +64,7 @@ export function UploadVideo({ onVideoSelect, className }: UploadVideoProps): Rea
 
       if (!result.canceled && result.filePaths.length > 0) {
         const filePath = result.filePaths[0]
-        setSelectedFile(filePath)
-        onVideoSelect(filePath)
+        setCurrentVideoPath(filePath || null)
       }
     } catch (error) {
       console.error('Error selecting file:', error)
@@ -44,12 +75,13 @@ export function UploadVideo({ onVideoSelect, className }: UploadVideoProps): Rea
 
   const handleUrlSubmit = (): void => {
     if (url.trim()) {
-      onVideoSelect(url.trim())
+      const trimmedUrl = url.trim()
+      setCurrentVideoPath(trimmedUrl)
     }
   }
 
   return (
-    <div className={cn('space-y-[16px]', className)}>
+    <div className="space-y-[16px]">
       {/* Mode Selector */}
       <div className="flex gap-[8px] p-[4px] bg-muted rounded-lg">
         <button
@@ -88,19 +120,17 @@ export function UploadVideo({ onVideoSelect, className }: UploadVideoProps): Rea
               </div>
               <div className="space-y-[4px]">
                 <p className="text-[14px] font-medium">
-                  {selectedFile ? 'File Selected' : 'Choose a video file'}
+                  {currentVideoPath ? 'File Selected' : 'Choose a video file'}
                 </p>
-                {selectedFile && (
-                  <p className="text-[12px] text-muted-foreground break-all">{selectedFile}</p>
-                )}
-                {!selectedFile && (
+
+                {!currentVideoPath && (
                   <p className="text-[12px] text-muted-foreground">
                     Supports MP4, MOV, AVI, MKV, and more
                   </p>
                 )}
               </div>
               <Button onClick={handleFileUpload} disabled={isLoading}>
-                {isLoading ? 'Opening...' : selectedFile ? 'Choose Different File' : 'Browse Files'}
+                {isLoading ? 'Opening...' : currentVideoPath ? 'Choose Different File' : 'Browse Files'}
               </Button>
             </div>
           </div>
@@ -133,6 +163,42 @@ export function UploadVideo({ onVideoSelect, className }: UploadVideoProps): Rea
           </div>
           <Button onClick={handleUrlSubmit} disabled={!url.trim()} className="w-full">
             Use This URL
+          </Button>
+        </div>
+      )}
+
+      {/* Video Preview */}
+      {currentVideoPath && (
+        <div className="space-y-[12px] max-w-[800px] mx-auto">
+          <div className="space-y-[8px]">
+            <label className="text-[14px] font-medium">Video Preview</label>
+            <p className="text-[12px] text-muted-foreground break-all">
+              Path: {currentVideoPath}
+            </p>
+            <div className="relative rounded-lg overflow-hidden bg-black border border-border">
+              <video
+                key={videoUrl + Date.now()}
+                src={(getVideoUrl(currentVideoPath || ''))}
+                controls
+                width="100%"
+                height="500px"
+                autoPlay
+                onError={(e) => {
+                  console.error('Video error:', e)
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Start Process Button */}
+          <Button
+            loading={workStarted}
+            onClick={() => setWorkStarted(true)}
+            className="w-full bg-[#FF8C00] hover:bg-[#FF8C00]/90 text-primary-foreground font-medium"
+            size="lg"
+          >
+            <Play className="h-[18px] w-[18px] mr-[8px] text-white" />
+            Start Process
           </Button>
         </div>
       )}

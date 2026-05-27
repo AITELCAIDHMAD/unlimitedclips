@@ -17,7 +17,8 @@ function createWindow(): void {
     ...(process.platform === 'linux' ? { icon } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
-      sandbox: false
+      sandbox: false,
+      webSecurity: false
     }
   })
 
@@ -135,7 +136,7 @@ function setupVideoProcessingHandlers(): void {
     try {
       const { dialog } = await import('electron')
       const fs = await import('fs/promises')
-      
+
       // Ask user where to save the file
       const result = await dialog.showSaveDialog({
         title: 'Save Video',
@@ -152,7 +153,7 @@ function setupVideoProcessingHandlers(): void {
 
       // Copy the file to the selected location
       await fs.copyFile(sourcePath, result.filePath)
-      
+
       return { success: true, path: result.filePath }
     } catch (error) {
       console.error('Error downloading video:', error)
@@ -169,7 +170,7 @@ function setupVideoProcessingHandlers(): void {
       const { dialog } = await import('electron')
       const fs = await import('fs/promises')
       const path = await import('path')
-      
+
       // Ask user to select a folder
       const result = await dialog.showOpenDialog({
         title: 'Select Folder to Save All Clips',
@@ -188,18 +189,18 @@ function setupVideoProcessingHandlers(): void {
         const clipPath = clips[i]
         const filename = `clip-${i + 1}${path.extname(clipPath)}`
         const destinationPath = path.join(destinationFolder, filename)
-        
+
         await fs.copyFile(clipPath, destinationPath)
         downloadedFiles.push(destinationPath)
       }
 
       // Show the folder in file explorer
       shell.showItemInFolder(downloadedFiles[0])
-      
-      return { 
-        success: true, 
+
+      return {
+        success: true,
         folder: destinationFolder,
-        filesDownloaded: downloadedFiles.length 
+        filesDownloaded: downloadedFiles.length
       }
     } catch (error) {
       console.error('Error downloading all videos:', error)

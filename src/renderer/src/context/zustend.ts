@@ -33,7 +33,11 @@ interface AppState {
   isPremium: boolean
 
   projects: Project[]
-  setProjects: (projects: Project[]) => void
+
+  // workStarted
+  workStarted: boolean
+  currentVideoPath: string | null
+  setCurrentVideoPath: (path: string | null) => void
 
   // Actions
   setTheme: (theme: 'light' | 'dark') => void
@@ -41,6 +45,8 @@ interface AppState {
   setLicenseKey: (key: string | null) => void
   setIsPremium: (isPremium: boolean) => void
   resetStore: () => void
+  setProjects: (projects: Project[]) => void
+  setWorkStarted: (workStarted: boolean) => void
 }
 
 // Initial state
@@ -48,7 +54,9 @@ const initialState = {
   theme: 'light' as const,
   sidebarCollapsed: false,
   licenseKey: null,
-  isPremium: false
+  isPremium: false,
+  workStarted: false,
+  currentVideoPath: null
 }
 
 // Create the store with persist middleware
@@ -57,6 +65,8 @@ export const useAppStore = create<AppState>()(
     (set, get) => ({
       ...initialState,
       projects: [],
+      workStarted: false,
+      currentVideoPath: null,
       // Actions
       setTheme: (theme) => set({ theme }),
 
@@ -67,10 +77,12 @@ export const useAppStore = create<AppState>()(
       setIsPremium: (isPremium) => set({ isPremium }),
 
       resetStore: () => set(initialState),
-      setProjects: (projects) => set({ projects })
+      setProjects: (projects) => set({ projects }),
+      setWorkStarted: (workStarted) => set({ workStarted }),
+      setCurrentVideoPath: (path) => set({ currentVideoPath: path })
     }),
     {
-      name: 'unlimitedclips-storage', // unique name for localStorage key
+      name: 'unlimitedclips', // unique name for localStorage key
       storage: createJSONStorage(() => localStorage), // uses localStorage by default
 
       // Optional: specify which parts to persist (omit to persist everything)
