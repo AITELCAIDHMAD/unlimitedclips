@@ -177,12 +177,13 @@ export function UploadVideo(): React.JSX.Element {
             </p>
             <div className="relative rounded-lg overflow-hidden bg-black border border-border">
               <video
-                key={videoUrl + Date.now()}
+                key={currentVideoPath}
                 src={(getVideoUrl(currentVideoPath || ''))}
                 controls
                 width="100%"
                 height="500px"
                 autoPlay
+                muted
                 onError={(e) => {
                   console.error('Video error:', e)
                 }}
