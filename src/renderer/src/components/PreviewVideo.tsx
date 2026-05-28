@@ -37,31 +37,6 @@ export function PreviewVideo({ clipsFolder }: { clipsFolder: string }): React.JS
     setSelectedClip({ src: videoSrc, index })
   }
 
-  const handleDownload = async (): Promise<void> => {
-    if (!selectedClip || !selectedClip.src) return
-
-    try {
-      // Check if it's a local file path or URL
-      if (selectedClip.src.startsWith('http://') || selectedClip.src.startsWith('https://')) {
-        // For URLs, download via fetch
-        const response = await fetch(selectedClip.src)
-        const blob = await response.blob()
-        const url = window.URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        a.download = `clip-${selectedClip.index}.mp4`
-        document.body.appendChild(a)
-        a.click()
-        document.body.removeChild(a)
-        window.URL.revokeObjectURL(url)
-      } else {
-        // For local file paths, use Electron's API
-        await window.api.downloadVideo(selectedClip.src)
-      }
-    } catch (error) {
-      console.error('Error downloading video:', error)
-    }
-  }
 
   const handleDownloadAll = async (): Promise<void> => {
     if (videoClips.length === 0) return

@@ -15,7 +15,7 @@ import {
 
 import { useAppStore } from '@renderer/context/zustend'
 import { PricingModal } from '@renderer/modals/pricingModal'
-import { FileText, Key, Settings, Video } from 'lucide-react'
+import { FileText, HelpCircle, Key, Settings, Video } from 'lucide-react'
 import { lazy, Suspense, useEffect } from 'react'
 import { NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { Tooltip } from 'react-tooltip'
@@ -31,6 +31,7 @@ const VideosPage = lazy(() => import('./pages/VideosPage'))
 const ProjectsPage = lazy(() => import('./pages/ProjectsPage'))
 const LicensePage = lazy(() => import('./pages/LicensePage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
+const SupportPage = lazy(() => import('./pages/SupportPage'))
 
 // Loading component
 function PageLoader(): React.JSX.Element {
@@ -140,6 +141,20 @@ function App(): React.JSX.Element {
                       </NavLink>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
+
+
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      asChild
+                      tooltip="Support"
+                      isActive={location.pathname === '/support'}
+                    >
+                      <NavLink to="/support">
+                        <HelpCircle />
+                        <span>Support</span>
+                      </NavLink>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
@@ -174,6 +189,7 @@ function App(): React.JSX.Element {
                 <Route path="/projects" element={<ProjectsPage />} />
                 <Route path="/license" element={<LicensePage />} />
                 <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/support" element={<SupportPage />} />
               </Routes>
             </Suspense>
           </div>

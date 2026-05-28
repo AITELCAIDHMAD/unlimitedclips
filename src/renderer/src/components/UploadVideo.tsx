@@ -228,7 +228,7 @@ export function UploadVideo({
           size="lg"
         >
           {!workStarted && <Play className="h-[18px] w-[18px] mr-[8px] text-white dark:text-white" />}
-          Start Generating Clips
+          Click to Start Generating Clips
         </Button>
         }
       </div>
