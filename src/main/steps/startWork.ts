@@ -9,13 +9,14 @@ export function setupStartWorkHandler(): void {
   })
 }
 
-export function startWork(sourcePath: string): boolean {
+export async function startWork(sourcePath: string): Promise<string> {
   console.log('startWork has been started')
 
   // step 1: copy video to app storage
   const { videoPath, projectFolderPath } = copyFileToAppStorage(sourcePath)
 
   // step 2: cut video into random clips224
-  generateRandomClips(videoPath, projectFolderPath, 5, 30)
-  return true
+  const clipsFolder = await generateRandomClips(videoPath, projectFolderPath, 5, 30)
+
+  return clipsFolder
 }

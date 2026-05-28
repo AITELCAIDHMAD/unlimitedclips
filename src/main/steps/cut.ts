@@ -3,7 +3,7 @@ import ffmpeg from 'fluent-ffmpeg'
 import fs from 'fs'
 import path from 'path'
 
-ffmpeg.setFfmpegPath(ffmpegPath)
+ffmpeg.setFfmpegPath(ffmpegPath.path)
 
 function getVideoDuration(input: string): Promise<number> {
   return new Promise((resolve, reject) => {
@@ -37,7 +37,7 @@ export async function generateRandomClips(
   outputDir: string,
   numClips: number,
   clipDuration: number
-): Promise<void> {
+): Promise<string> {
   // create clips folder if it doesn't exist
   const clipsFolder = path.join(outputDir, 'clips')
 
@@ -66,4 +66,6 @@ export async function generateRandomClips(
   await Promise.all(jobs)
 
   console.log('All clips generated')
+
+  return clipsFolder
 }

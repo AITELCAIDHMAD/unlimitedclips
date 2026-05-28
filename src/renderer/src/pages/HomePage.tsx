@@ -11,6 +11,9 @@ function HomePage(_props: HomePageProps): React.JSX.Element {
   const workStarted = useAppStore((state) => state.workStarted)
   const setWorkStarted = useAppStore((state) => state.setWorkStarted)
 
+
+  const [clipsFolder, setClipsFolder] = useState<string | null>(null)
+
   const handleVideoSelect = (path: string): void => {
     setSelectedVideo(path);
     setWorkStarted(true)
@@ -22,6 +25,8 @@ function HomePage(_props: HomePageProps): React.JSX.Element {
     console.log('Start process')
   }
 
+
+
   return (
     <div className="space-y-[24px]">
       <div>
@@ -31,8 +36,8 @@ function HomePage(_props: HomePageProps): React.JSX.Element {
         </p>
       </div>
 
-      <UploadVideo />
-      <PreviewVideo />
+      <UploadVideo onWorkFinished={setClipsFolder} />
+      <PreviewVideo clipsFolder={clipsFolder || ''} />
     </div>
   )
 }

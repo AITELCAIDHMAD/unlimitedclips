@@ -1,12 +1,17 @@
 import { Button } from '@/components/ui/button'
 import { useAppStore } from '@renderer/context/zustend'
+import { getVideoUrl } from '@renderer/utils'
 import { AlertCircle, Link as LinkIcon, Play, Upload, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 
 import ReactPlayer from 'react-player'
 
-export function UploadVideo(): React.JSX.Element {
+export function UploadVideo({
+  onWorkFinished
+}: {
+  onWorkFinished: (clipsFolder: string) => void
+}): React.JSX.Element {
   const [url, setUrl] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [urlError, setUrlError] = useState<string>('')
@@ -27,7 +32,13 @@ export function UploadVideo(): React.JSX.Element {
 
 
     window.api.startWork(currentVideoPath || '')
-
+      .then((clipsFolder) => {
+        setWorkStarted(false);
+        onWorkFinished(clipsFolder)
+      })
+      .catch((error) => {
+        console.error('Error starting work:', error)
+      })
 
   }
 
@@ -47,21 +58,6 @@ export function UploadVideo(): React.JSX.Element {
     } catch {
       return false
     }
-  }
-
-  // Helper function to convert file path to proper URL for video element
-  const getVideoUrl = (path: string | null): string => {
-    if (!path) return ''
-
-    if (
-      path.startsWith('http://') ||
-      path.startsWith('https://') ||
-      path.startsWith('file://')
-    ) {
-      return path
-    }
-
-    return "file://" + path
   }
 
   // Auto-validate and preview URL when pasted or changed
@@ -174,7 +170,7 @@ export function UploadVideo(): React.JSX.Element {
 
       <div className="space-y-[12px] max-w-[800px] mx-auto">
         <div className="space-y-[8px]">
-          {!workStarted && <label className="text-[14px] font-medium">Video Preview</label>}
+          {!workStarted && <label className="text-[14px] font-medium">Preview</label>}
 
           <div id="video-preview" className="relative rounded-lg overflow-hidden bg-black border border-border">
             <ReactPlayer

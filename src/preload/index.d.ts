@@ -6,7 +6,7 @@ declare global {
     api: {
       notify: () => Promise<void>
       selectVideoFile: () => Promise<string | null>
-      startWork: (sourcePath: string) => Promise<void>
+      startWork: (sourcePath: string) => Promise<string>
     }
   }
 }

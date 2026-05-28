@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Select } from '@/components/ui/select'
 import { useAppStore } from '@renderer/context/zustend'
+import { getVideoUrl } from '@renderer/utils'
 import { Download, Loader2 } from 'lucide-react'
 import { useState } from 'react'
 
@@ -22,14 +23,14 @@ const platformStyles: Record<Platform, { aspectRatio: string; name: string }> = 
   youtube: { aspectRatio: '9/16', name: 'YouTube Shorts' }
 }
 
-export function PreviewVideo(): React.JSX.Element {
+export function PreviewVideo({ clipsFolder }: { clipsFolder: string }): React.JSX.Element {
   const [platform, setPlatform] = useState<Platform>('tiktok')
   const [selectedClip, setSelectedClip] = useState<{ src: string | null; index: number } | null>(null)
   const [isDownloadingAll, setIsDownloadingAll] = useState(false)
 
+  // Generate video clips paths (clip_1.mp4 to clip_5.mp4) in the folder, do not use fs
+  const videoClips = Array.from({ length: 5 }, (_, i) => `${clipsFolder}/clip_${i + 1}.mp4`)
 
-
-  const videoClips = [];
 
   // Show 5 frames, use placeholders if fewer clips
   const frames = Array.from({ length: 5 }, (_, i) => videoClips[i] || null)
@@ -97,11 +98,11 @@ export function PreviewVideo(): React.JSX.Element {
 
       </div>
 
-      {/* iPhone Frames Grid */}
+      {/* iPhone Frames Horizontal Scroll */}
       <div className="space-y-[12px]">
         <div className="flex items-center justify-between">
           <h3 className="text-[14px] font-medium">
-            Preview - {platformStyles[platform].name}
+            Preview - {platformStyles[platform].name} {clipsFolder}
           </h3>
           {availableClips > 0 && (
             <Button
@@ -114,16 +115,18 @@ export function PreviewVideo(): React.JSX.Element {
             </Button>
           )}
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-[16px]">
-          {frames.map((clip, index) => (
-            <IPhoneFrame
-              key={index}
-              videoSrc={clip}
-              index={index + 1}
-              aspectRatio={platformStyles[platform].aspectRatio}
-              onClick={() => handleFrameClick(clip, index + 1)}
-            />
-          ))}
+        <div className="overflow-x-auto overflow-y-hidden pb-[16px]">
+          <div className="flex gap-[24px] w-max">
+            {frames.map((clip, index) => (
+              <IPhoneFrame
+                key={index}
+                videoSrc={clip}
+                index={index + 1}
+                aspectRatio={platformStyles[platform].aspectRatio}
+                onClick={() => handleFrameClick(clip, index + 1)}
+              />
+            ))}
+          </div>
         </div>
       </div>
 
@@ -146,7 +149,7 @@ export function PreviewVideo(): React.JSX.Element {
                 >
                   {selectedClip.src ? (
                     <video
-                      src={selectedClip.src}
+                      src={getVideoUrl(selectedClip.src)}
                       className="w-full h-full object-cover"
                       loop
                       autoPlay
@@ -199,23 +202,23 @@ function IPhoneFrame({ videoSrc, index, aspectRatio, onClick }: IPhoneFrameProps
   const workStarted = useAppStore((state) => state.workStarted)
 
   return (
-    <div id="clips-preview" className="flex flex-col items-center gap-[8px]">
+    <div id="clips-preview" className="flex flex-col items-center gap-[12px]">
       {/* iPhone Frame Container */}
       <button
         onClick={onClick}
-        className="relative bg-black rounded-[32px] p-[8px] shadow-2xl border-[3px] border-gray-800 transition-transform cursor-pointer hover:scale-105 active:scale-95"
+        className="relative bg-black rounded-[48px] p-[12px] shadow-2xl border-[4px] border-gray-800 transition-transform cursor-pointer hover:scale-105 active:scale-95"
       >
         {/* Notch */}
-        <div className="absolute top-[8px] left-1/2 -translate-x-1/2 w-[60px] h-[20px] bg-black rounded-b-[12px] z-10 border-x-[2px] border-b-[2px] border-gray-800" />
+        <div className="absolute top-[12px] left-1/2 -translate-x-1/2 w-[100px] h-[32px] bg-black rounded-b-[16px] z-10 border-x-[3px] border-b-[3px] border-gray-800" />
 
         {/* Screen */}
         <div
-          className="relative bg-white rounded-[24px] overflow-hidden w-[140px]"
+          className="relative bg-white rounded-[36px] overflow-hidden w-[280px]"
           style={{ aspectRatio }}
         >
           {videoSrc ? (
             <video
-              src={videoSrc}
+              src={getVideoUrl(videoSrc)}
               className="w-full h-full object-cover"
               loop
               muted
@@ -226,19 +229,19 @@ function IPhoneFrame({ videoSrc, index, aspectRatio, onClick }: IPhoneFrameProps
 
             <div className="w-full h-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
               {workStarted ? (
-                <div className="flex items-center text-sm font-medium text-gray-600">
-                  <Loader2 className="h-[16px] w-[16px] mr-[8px] animate-spin" />
+                <div className="flex flex-col items-center text-base font-medium text-gray-600">
+                  <Loader2 className="h-[32px] w-[32px] mb-[12px] animate-spin" />
                   Processing...
                 </div>
               ) : (
-                <div className="text-center p-[16px]">
-                  <div className="w-[48px] h-[48px] mx-auto mb-[8px] rounded-full bg-gray-300 flex items-center justify-center">
-                    <span className="text-[20px] font-bold text-gray-500">
+                <div className="text-center p-[24px]">
+                  <div className="w-[80px] h-[80px] mx-auto mb-[16px] rounded-full bg-gray-300 flex items-center justify-center">
+                    <span className="text-[36px] font-bold text-gray-500">
                       {index}
                     </span>
                   </div>
 
-                  <p className="text-[10px] text-gray-500 font-medium">
+                  <p className="text-[16px] text-gray-500 font-medium">
                     No clip
                   </p>
                 </div>
@@ -248,11 +251,11 @@ function IPhoneFrame({ videoSrc, index, aspectRatio, onClick }: IPhoneFrameProps
         </div>
 
         {/* Home Indicator */}
-        <div className="absolute bottom-[12px] left-1/2 -translate-x-1/2 w-[80px] h-[4px] bg-gray-600 rounded-full" />
+        <div className="absolute bottom-[16px] left-1/2 -translate-x-1/2 w-[120px] h-[5px] bg-gray-600 rounded-full" />
       </button>
 
       {/* Clip Label */}
-      <span className="text-[12px] text-muted-foreground font-medium">Clip {index}</span>
+      <span className="text-[14px] text-muted-foreground font-medium">Clip {index}</span>
     </div>
   )
 }
