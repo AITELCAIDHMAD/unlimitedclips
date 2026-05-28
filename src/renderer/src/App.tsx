@@ -19,6 +19,7 @@ import { FileText, Key, Settings, Video } from 'lucide-react'
 import { lazy, Suspense, useEffect } from 'react'
 import { NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { Tooltip } from 'react-tooltip'
+import { Toaster } from "sonner"
 
 import logoDark from '@renderer/assets/logo-dark.png'
 import logoLight from '@renderer/assets/logo-light.png'
@@ -178,7 +179,9 @@ function App(): React.JSX.Element {
           </div>
         </main>
         <Tooltip id="global" />
+
       </SidebarProvider>
+      <Toaster />
 
 
       <PricingModal open={false} onOpenChange={() => { }} />

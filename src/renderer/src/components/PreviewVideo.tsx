@@ -1,20 +1,15 @@
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Select } from '@/components/ui/select'
 import { useAppStore } from '@renderer/context/zustend'
 import { getVideoUrl } from '@renderer/utils'
 import { Download, Loader2 } from 'lucide-react'
 import { useState } from 'react'
+import { toast } from 'sonner'
+import { PreviewClip } from '../modals/previewClip'
 
 
 
 type Platform = 'tiktok' | 'instagram' | 'youtube'
-
-const platformOptions = [
-  { value: 'tiktok', label: 'TikTok' },
-  { value: 'instagram', label: 'Instagram' },
-  { value: 'youtube', label: 'YouTube Shorts' }
-]
 
 // Platform-specific dimensions for iPhone frame content
 const platformStyles: Record<Platform, { aspectRatio: string; name: string }> = {
@@ -61,10 +56,7 @@ export function PreviewVideo({ clipsFolder }: { clipsFolder: string }): React.JS
         window.URL.revokeObjectURL(url)
       } else {
         // For local file paths, use Electron's API
-        await window.electron.ipcRenderer.invoke('download:video', {
-          sourcePath: selectedClip.src,
-          filename: `clip-${selectedClip.index}.mp4`
-        })
+        await window.api.downloadVideo(selectedClip.src)
       }
     } catch (error) {
       console.error('Error downloading video:', error)
@@ -76,11 +68,11 @@ export function PreviewVideo({ clipsFolder }: { clipsFolder: string }): React.JS
 
     try {
       setIsDownloadingAll(true)
-      await window.electron.ipcRenderer.invoke('download:allVideos', {
-        clips: videoClips
-      })
+      await window.api.downloadMultipleVideos(videoClips)
+      toast.success(`Videos downloaded successfully check your selected folder`)
     } catch (error) {
       console.error('Error downloading all videos:', error)
+      toast.error('Error downloading all videos')
     } finally {
       setIsDownloadingAll(false)
     }
@@ -102,7 +94,7 @@ export function PreviewVideo({ clipsFolder }: { clipsFolder: string }): React.JS
       <div className="space-y-[12px]">
         <div className="flex items-center justify-between">
           <h3 className="text-[14px] font-medium">
-            Preview - {platformStyles[platform].name} {clipsFolder}
+            Preview - {platformStyles[platform].name}
           </h3>
           {availableClips > 0 && (
             <Button
@@ -131,62 +123,7 @@ export function PreviewVideo({ clipsFolder }: { clipsFolder: string }): React.JS
       </div>
 
       {/* Preview Modal */}
-      <Dialog open={!!selectedClip} onOpenChange={(open) => !open && setSelectedClip(null)}>
-        <DialogContent onClose={() => setSelectedClip(null)} className="w-[90vw] max-w-[500px]">
-          <DialogHeader>
-            <DialogTitle>Clip {selectedClip?.index} Preview</DialogTitle>
-          </DialogHeader>
-          <DialogBody className="flex flex-col items-center">
-            {selectedClip && (
-              <div className="relative bg-black rounded-[48px] p-[12px] shadow-2xl border-[4px] border-gray-800">
-                {/* Notch */}
-                <div className="absolute top-[12px] left-1/2 -translate-x-1/2 w-[80px] h-[28px] bg-black rounded-b-[16px] z-10 border-x-[3px] border-b-[3px] border-gray-800" />
-
-                {/* Screen */}
-                <div
-                  className="relative bg-white rounded-[36px] overflow-hidden w-[280px]"
-                  style={{ aspectRatio: platformStyles[platform].aspectRatio }}
-                >
-                  {selectedClip.src ? (
-                    <video
-                      src={getVideoUrl(selectedClip.src)}
-                      className="w-full h-full object-cover"
-                      loop
-                      autoPlay
-                      controls
-                      playsInline
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
-                      <div className="text-center p-[24px]">
-                        <div className="w-[64px] h-[64px] mx-auto mb-[12px] rounded-full bg-gray-300 flex items-center justify-center">
-                          <span className="text-[28px] font-bold text-gray-500">{selectedClip.index}</span>
-                        </div>
-                        <p className="text-[14px] text-gray-500 font-medium">No clip available</p>
-                        <p className="text-[12px] text-gray-400 mt-[8px]">This slot is empty</p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Home Indicator */}
-                <div className="absolute bottom-[16px] left-1/2 -translate-x-1/2 w-[120px] h-[5px] bg-gray-600 rounded-full" />
-              </div>
-            )}
-          </DialogBody>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setSelectedClip(null)}>
-              Close
-            </Button>
-            {selectedClip?.src && (
-              <Button onClick={handleDownload}>
-                <Download className="h-[16px] w-[16px] mr-[8px]" />
-                Download
-              </Button>
-            )}
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <PreviewClip selectedClip={selectedClip} setSelectedClip={setSelectedClip} />
     </div>
   )
 }
