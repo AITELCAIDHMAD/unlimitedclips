@@ -47,6 +47,12 @@ function App(): React.JSX.Element {
   const location = useLocation()
   const theme = useAppStore((state) => state.theme)
 
+  useEffect(() => {
+    window.api.notify().then(() => {
+      console.log('Notification sent')
+    })
+  }, [])
+
   // Apply theme to document
   useEffect(() => {
     const root = document.documentElement
