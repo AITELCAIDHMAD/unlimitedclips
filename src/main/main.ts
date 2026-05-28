@@ -1,6 +1,7 @@
 import { app, BrowserWindow, dialog, ipcMain, screen, shell } from 'electron'
 import path, { join } from 'path'
 import icon from '../../resources/icon.png?asset'
+import { setupListProjectsHandler } from './projects'
 import { setupDownloadVideoHandler } from './steps/download'
 import { setupNotifyHandler } from './steps/notify'
 import { setupStartWorkHandler } from './steps/startWork'
@@ -65,6 +66,7 @@ app.whenReady().then(() => {
   setupNotifyHandler()
   setupStartWorkHandler()
   setupDownloadVideoHandler()
+  setupListProjectsHandler()
   createWindow()
 
   app.on('activate', function () {

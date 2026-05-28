@@ -85,13 +85,14 @@ export const useAppStore = create<AppState>()(
       name: 'unlimitedclips', // unique name for localStorage key
       storage: createJSONStorage(() => localStorage), // uses localStorage by default
 
-      // Optional: specify which parts to persist (omit to persist everything)
+      // Optional: specify which parts to persist (omit to persist everything)2
       partialize: (state) => ({
         theme: state.theme,
         sidebarCollapsed: state.sidebarCollapsed,
         licenseKey: state.licenseKey,
         isPremium: state.isPremium,
-        projects: state.projects
+        projects: state.projects,
+        currentVideoPath: state.currentVideoPath
       }),
 
       // Optional: version for migrations

@@ -8,7 +8,9 @@ const api = {
   downloadVideo: (sourcePath: string): Promise<boolean> =>
     ipcRenderer.invoke('download-video', sourcePath),
   downloadMultipleVideos: (filePaths: string[]): Promise<string | null> =>
-    ipcRenderer.invoke('download-multiple-videos', filePaths)
+    ipcRenderer.invoke('download-multiple-videos', filePaths),
+  listProjects: (): Promise<any[]> => ipcRenderer.invoke('list-projects'),
+  listDirectory: (dirPath: string): Promise<any[]> => ipcRenderer.invoke('list-directory', dirPath)
 }
 
 if (process.contextIsolated) {

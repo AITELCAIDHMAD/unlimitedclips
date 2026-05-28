@@ -370,7 +370,7 @@ export default function LicensePage() {
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-[12px] text-muted-foreground">One-time payment</p>
-                                        <p className="text-[24px] font-bold">$49.99</p>
+                                        <p className="text-[24px] font-bold">$120</p>
                                     </div>
                                     <div className="flex items-center gap-[6px] rounded-full bg-green-500 px-[12px] py-[6px]">
                                         <Sparkles className="h-[14px] w-[14px] text-white" />

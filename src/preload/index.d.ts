@@ -1,4 +1,5 @@
 import { ElectronAPI } from '@electron-toolkit/preload'
+import { ProjectType } from '@main/projects'
 
 declare global {
   interface Window {
@@ -9,6 +10,8 @@ declare global {
       startWork: (sourcePath: string) => Promise<string>
       downloadVideo: (sourcePath: string) => Promise<boolean>
       downloadMultipleVideos: (filePaths: string[]) => Promise<string | null>
+      listProjects: () => Promise<ProjectType[]>
+      listDirectory: (dirPath: string) => Promise<ProjectType[]>
     }
   }
 }
