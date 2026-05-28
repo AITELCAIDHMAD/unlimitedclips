@@ -26,27 +26,9 @@ export async function getSafeFolderFiles(): Promise<ProjectType[]> {
 
   const items = fs.readdirSync(SAFE_FOLDER)
 
-  return items.map((item) => {
-    const fullPath = path.join(SAFE_FOLDER, item)
-    const stats = fs.statSync(fullPath)
-
-    return {
-      name: item,
-      type: stats.isDirectory() ? 'folder' : 'file',
-      size: stats.size,
-      createdAt: stats.birthtime,
-      updatedAt: stats.mtime,
-      path: fullPath
-    }
-  })
-}
-
-export async function listDirectory(dirPath: string): Promise<ProjectType[]> {
-  try {
-    const items = fs.readdirSync(dirPath)
-
-    return items.map((item) => {
-      const fullPath = path.join(dirPath, item)
+  return items
+    .map((item) => {
+      const fullPath = path.join(SAFE_FOLDER, item)
       const stats = fs.statSync(fullPath)
 
       return {
@@ -58,8 +40,23 @@ export async function listDirectory(dirPath: string): Promise<ProjectType[]> {
         path: fullPath
       }
     })
-  } catch (error) {
-    console.error('Error listing directory:', error)
-    return []
-  }
+    .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
+}
+
+export async function listDirectory(dirPath: string): Promise<ProjectType[]> {
+  const items = fs.readdirSync(dirPath)
+
+  return items.map((item) => {
+    const fullPath = path.join(dirPath, item)
+    const stats = fs.statSync(fullPath)
+
+    return {
+      name: item,
+      type: stats.isDirectory() ? 'folder' : 'file',
+      size: stats.size,
+      createdAt: stats.birthtime,
+      updatedAt: stats.mtime,
+      path: fullPath
+    }
+  })
 }

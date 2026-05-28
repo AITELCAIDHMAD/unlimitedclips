@@ -181,7 +181,7 @@ export function UploadVideo({
               width="100%"
               height="500px"
               autoPlay={true}
-              muted={workStarted ? true : false}
+              muted={true}
               loop={true}
               onError={(e) => {
                 console.error('Video error:', e)
