@@ -3,7 +3,8 @@ import { contextBridge, ipcRenderer } from 'electron'
 
 const api = {
   selectVideoFile: (): Promise<string | null> => ipcRenderer.invoke('select-video-file'),
-  notify: (): Promise<void> => ipcRenderer.invoke('notify')
+  notify: (): Promise<void> => ipcRenderer.invoke('notify'),
+  startWork: (sourcePath: string): Promise<boolean> => ipcRenderer.invoke('start-work', sourcePath)
 }
 
 if (process.contextIsolated) {

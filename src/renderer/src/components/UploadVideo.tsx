@@ -26,6 +26,9 @@ export function UploadVideo(): React.JSX.Element {
     document?.getElementById('clips-preview')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 
 
+    window.api.startWork(currentVideoPath || '')
+
+
   }
 
   // URL validation function

@@ -1,7 +1,8 @@
 import { app, BrowserWindow, dialog, ipcMain, screen, shell } from 'electron'
-import { join } from 'path'
+import path, { join } from 'path'
 import icon from '../../resources/icon.png?asset'
 import { setupNotifyHandler } from './steps/notify'
+import { setupStartWorkHandler } from './steps/startWork'
 
 function createWindow(): void {
   const isDev = !app.isPackaged
@@ -15,6 +16,7 @@ function createWindow(): void {
     show: false,
     autoHideMenuBar: true,
     ...(process.platform === 'linux' ? { icon } : {}),
+    icon: path.join(__dirname, '../../resources/icon.png'),
     webPreferences: {
       preload: join(__dirname, '../preload/preload.js'),
       sandbox: false,
@@ -59,9 +61,8 @@ app.whenReady().then(() => {
   })
 
   // setup handlers
-
   setupNotifyHandler()
-
+  setupStartWorkHandler()
   createWindow()
 
   app.on('activate', function () {
