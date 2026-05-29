@@ -12,6 +12,7 @@ declare global {
       downloadMultipleVideos: (filePaths: string[]) => Promise<string | null>
       listProjects: () => Promise<ProjectType[]>
       listDirectory: (dirPath: string) => Promise<ProjectType[]>
+      readFile: (filePath: string) => Promise<string>
     }
   }
 }

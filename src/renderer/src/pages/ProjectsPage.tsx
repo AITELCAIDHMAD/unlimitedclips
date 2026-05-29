@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { ChevronRight, File, FileAudio, FileVideo, Folder, Home } from 'lucide-react'
+import { ChevronRight, File, FileAudio, FileText, FileVideo, Folder, Home } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 interface ProjectType {
@@ -24,9 +24,29 @@ function ProjectsPage(_props: ProjectsPageProps): React.JSX.Element {
   const [previewFile, setPreviewFile] = useState<ProjectType | null>(null)
   const [audioFile, setAudioFile] = useState<ProjectType | null>(null)
 
+  const [jsonFile, setJsonFile] = useState<ProjectType | null>(null)
+  const [jsonContent, setJsonContent] = useState<string>('')
+
   useEffect(() => {
     loadDirectory(currentPath)
   }, [currentPath])
+
+  useEffect(() => {
+    if (jsonFile) {
+      loadJsonContent(jsonFile.path)
+    }
+  }, [jsonFile])
+
+  const loadJsonContent = async (path: string): Promise<void> => {
+    try {
+      const content = await window.api.readFile(path)
+      const parsed = JSON.parse(content)
+      setJsonContent(JSON.stringify(parsed, null, 2))
+    } catch (error) {
+      console.error('Error loading JSON file:', error)
+      setJsonContent('Error loading JSON file')
+    }
+  }
 
   const loadDirectory = async (path: string | null): Promise<void> => {
     try {
@@ -51,8 +71,10 @@ function ProjectsPage(_props: ProjectsPageProps): React.JSX.Element {
       setPathHistory([...pathHistory, { name: item.name, path: item.path }])
     } else if (item.name.endsWith('.mp4')) {
       setPreviewFile(item)
-    } else if (item.name.endsWith('.mp3')) {
+    } else if (item.name.endsWith('.mp3') || item.name.endsWith('.wav')) {
       setAudioFile(item)
+    } else if (item.name.endsWith('.json')) {
+      setJsonFile(item)
     }
   }
 
@@ -88,8 +110,12 @@ function ProjectsPage(_props: ProjectsPageProps): React.JSX.Element {
     if (item.name.endsWith('.mp4')) {
       return <FileVideo className="h-[20px] w-[20px] text-purple-500" />
     }
-    if (item.name.endsWith('.mp3')) {
+    if (item.name.endsWith('.mp3') || item.name.endsWith('.wav')) {
       return <FileAudio className="h-[20px] w-[20px] text-green-500" />
+    }
+    // json file
+    if (item.name.endsWith('.json')) {
+      return <FileText className="h-[20px] w-[20px] text-gray-500" />
     }
     return <File className="h-[20px] w-[20px] text-gray-500" />
   }
@@ -174,6 +200,44 @@ function ProjectsPage(_props: ProjectsPageProps): React.JSX.Element {
           </DialogBody>
           <DialogFooter>
             <Button variant="outline" onClick={() => setPreviewFile(null)}>
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+
+      {/* JSON Viewer Modal */}
+      <Dialog open={!!jsonFile} onOpenChange={(open) => {
+        if (!open) {
+          setJsonFile(null)
+          setJsonContent('')
+        }
+      }}>
+        <DialogContent onClose={() => {
+          setJsonFile(null)
+          setJsonContent('')
+        }} className="max-w-[90vw] w-[1200px]">
+          <DialogHeader>
+            <DialogTitle>{jsonFile?.name}</DialogTitle>
+          </DialogHeader>
+          <DialogBody>
+            {jsonFile && (
+              <div className="w-full">
+                <pre className="bg-gray-900 text-white rounded-lg p-[16px] overflow-auto max-h-[60vh] text-[13px]">
+                  {jsonContent}
+                </pre>
+                <div className="text-[12px] text-muted-foreground mt-[12px]">
+                  {formatSize(jsonFile.size)} • {formatDate(jsonFile.updatedAt)}
+                </div>
+              </div>
+            )}
+          </DialogBody>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => {
+              setJsonFile(null)
+              setJsonContent('')
+            }}>
               Close
             </Button>
           </DialogFooter>

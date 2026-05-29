@@ -47,6 +47,8 @@
     "@radix-ui/react-slot": "^1.2.4",
     "@radix-ui/react-switch": "^1.2.6",
     "@radix-ui/react-tooltip": "^1.2.8",
+    "@remotion/bundler": "^4.0.469",
+    "@remotion/renderer": "^4.0.469",
     "antd": "^6.4.3",
     "axios": "^1.16.1",
     "electron-updater": "^6.3.9",

@@ -1,30 +1,39 @@
 import React from "react";
-import { fps, useCurrentFrame } from "remotion";
+import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 
 export const Video = ({ captions }) => {
     const frame = useCurrentFrame();
-    const time = frame / fps;
 
     const active = captions.find(
-        (c) => time >= c.start && time <= c.end
+        (c) => frame >= c.startFrame && frame <= c.endFrame
     );
 
     return (
-        <div style={{ flex: 1, backgroundColor: "black" }}>
-            <video src="input.mp4" />
-
+        <AbsoluteFill
+            style={{
+                backgroundColor: "black",
+                justifyContent: "center",
+                alignItems: "center",
+                display: "flex",
+            }}
+        >
             <div
                 style={{
-                    position: "absolute",
-                    bottom: 120,
-                    width: "100%",
-                    textAlign: "center",
-                    fontSize: 60,
                     color: "white",
+                    fontSize: 90,
+                    fontWeight: 900,
+                    textAlign: "center",
+                    transform: active
+                        ? `scale(${interpolate(
+                            frame,
+                            [active.startFrame, active.endFrame],
+                            [1, 1.2]
+                        )})`
+                        : "scale(1)",
                 }}
             >
-                {active?.text}
+                {active?.text ?? ""}
             </div>
-        </div>
+        </AbsoluteFill>
     );
 };

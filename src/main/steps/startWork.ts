@@ -3,7 +3,6 @@ import { ipcMain } from 'electron'
 import { getAudios } from './audio'
 import { copyFileToAppStorage } from './copyVideo'
 import { generateRandomClips } from './cut'
-import { reframeClips } from './reframe'
 import { generateCaptions } from './remotion'
 import { transcribeClips } from './Transcript'
 
@@ -20,19 +19,19 @@ export async function startWork(sourcePath: string): Promise<string> {
   const { videoPath, projectFolderPath } = copyFileToAppStorage(sourcePath)
 
   // step 2: cut video into random clips224
-  const clipsFolder = await generateRandomClips(videoPath, projectFolderPath, 2, 5)
+  const clipsFolder = await generateRandomClips(videoPath, projectFolderPath, 1, 30)
 
   // step 3: reframing clips
-  const reframedClipsFolder = await reframeClips(clipsFolder)
+  //const reframedClipsFolder = await reframeClips(clipsFolder)
 
   // step 4: Get audios.
-  const audios = await getAudios(reframedClipsFolder)
+  const audios = await getAudios(clipsFolder)
 
   // step 5: Transcribe clips.
   const transcribedClips = await transcribeClips(audios)
 
   // step 5: Generate subtitles
-  const subtitles = await generateCaptions(transcribedClips)
+  const subtitles = await generateCaptions(transcribedClips, clipsFolder)
 
   return subtitles
 }

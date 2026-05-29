@@ -2,6 +2,8 @@ import { spawn } from 'child_process'
 import fs from 'fs/promises'
 import path from 'path'
 
+const FPS = 30
+
 function getBinaryPath(): string {
   if (process.platform === 'darwin') {
     return path.join(__dirname, '../../resources/whisper/mac/whisper-cli')
@@ -13,7 +15,43 @@ function getBinaryPath(): string {
 }
 
 function getModelPath(): string {
-  return path.join(__dirname, '../../resources/whisper/models/ggml-base.bin')
+  return path.join(__dirname, '../../resources/whisper/models/ggml-small-q8_0.bin')
+}
+
+function millisecondsToFrames(ms: number): number {
+  return Math.floor((ms / 1000) * FPS)
+}
+
+interface WhisperTranscription {
+  timestamps: {
+    from: string
+    to: string
+  }
+  offsets: {
+    from: number
+    to: number
+  }
+  text: string
+}
+
+interface WhisperOutput {
+  transcription: WhisperTranscription[]
+}
+
+interface TransformedSegment {
+  text: string
+  startFrame: number
+  endFrame: number
+}
+
+function transformWhisperOutput(whisperJson: WhisperOutput): TransformedSegment[] {
+  return whisperJson.transcription
+    .filter((segment) => segment.text.trim().length > 0)
+    .map((segment) => ({
+      text: segment.text.trim(),
+      startFrame: millisecondsToFrames(segment.offsets.from),
+      endFrame: millisecondsToFrames(segment.offsets.to)
+    }))
 }
 
 async function transcribeAudioFile(
@@ -56,6 +94,7 @@ async function transcribeAudioFile(
 }
 
 export async function transcribeClips(audiosFolder: string): Promise<string> {
+  console.log('transcribeClips has been started')
   const transcriptsFolder = path.join(audiosFolder, '..', 'transcripts')
 
   await fs.mkdir(transcriptsFolder, { recursive: true })
@@ -73,8 +112,21 @@ export async function transcribeClips(audiosFolder: string): Promise<string> {
     const transcriptFileName = path.basename(wavFile, '.wav') + '.json'
     const transcriptPath = path.join(transcriptsFolder, transcriptFileName)
 
+    // Generate raw Whisper output
     await transcribeAudioFile(audioPath, transcriptPath, binaryPath, modelPath)
+
+    // Read the generated JSON
+    const rawJson = await fs.readFile(transcriptPath, 'utf-8')
+    const whisperOutput: WhisperOutput = JSON.parse(rawJson)
+
+    // Transform to desired format
+    const transformedSegments = transformWhisperOutput(whisperOutput)
+
+    // Save transformed output
+    await fs.writeFile(transcriptPath, JSON.stringify(transformedSegments, null, 2), 'utf-8')
   }
+
+  console.log('transcribeClips has been finished')
 
   return transcriptsFolder
 }

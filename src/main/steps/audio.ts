@@ -21,6 +21,7 @@ async function extractAudio(inputPath: string, outputPath: string): Promise<void
 }
 
 export async function getAudios(clipsFolder: string): Promise<string> {
+  console.log('getAudios has been started')
   const audioFolder = path.join(clipsFolder, '..', 'audios')
 
   // Create audio folder if it doesn't exist
@@ -43,6 +44,8 @@ export async function getAudios(clipsFolder: string): Promise<string> {
 
     await extractAudio(inputPath, outputPath)
   }
+
+  console.log('getAudios has been finished')
 
   return audioFolder
 }

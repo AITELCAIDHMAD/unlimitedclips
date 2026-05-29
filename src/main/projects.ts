@@ -19,6 +19,10 @@ export function setupListProjectsHandler(): void {
   ipcMain.handle('list-directory', async (_, dirPath: string) => {
     return await listDirectory(dirPath)
   })
+
+  ipcMain.handle('read-file', async (_, filePath: string) => {
+    return await readFile(filePath)
+  })
 }
 
 export async function getSafeFolderFiles(): Promise<ProjectType[]> {
@@ -59,4 +63,8 @@ export async function listDirectory(dirPath: string): Promise<ProjectType[]> {
       path: fullPath
     }
   })
+}
+
+export async function readFile(filePath: string): Promise<string> {
+  return fs.readFileSync(filePath, 'utf-8')
 }
