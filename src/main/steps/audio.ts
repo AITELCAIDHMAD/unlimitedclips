@@ -10,9 +10,10 @@ async function extractAudio(inputPath: string, outputPath: string): Promise<void
   return new Promise((resolve, reject) => {
     ffmpeg(inputPath)
       .noVideo()
-      .audioCodec('pcm_s16le')
-      .audioFrequency(16000)
-      .audioChannels(1)
+      // Best Whisper-compatible format
+      .audioCodec('pcm_s16le') // 16-bit PCM
+      .audioFrequency(16000) // 16 kHz
+      .audioChannels(1) // mono
       .format('wav')
       .on('end', () => resolve())
       .on('error', reject)

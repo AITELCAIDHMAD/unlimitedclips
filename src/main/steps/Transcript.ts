@@ -64,9 +64,29 @@ async function transcribeAudioFile(
     const args = [
       '-m',
       modelPath,
+
       '-f',
       audioPath,
+
+      '-l',
+      'en',
+
+      '--beam-size',
+      '5',
+
+      '--best-of',
+      '5',
+
+      '--temperature',
+      '0',
+
+      '--no-fallback',
+
+      '--max-len',
+      '1',
+
       '--output-json',
+
       '-of',
       outputPath.replace('.json', '')
     ]
