@@ -51,7 +51,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
       const end = framesToAssTime(caption.endFrame)
 
-      return `Dialogue: 0,${start},${end},Default,,0,0,0,,${escapeAssText(caption.text)}`
+      return `Dialogue: 0,${start},${end},Default,,0,0,0,,${escapeAssText(caption.text.toUpperCase())}`
     })
     .join('\n')
 

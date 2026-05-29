@@ -15,7 +15,7 @@ function getBinaryPath(): string {
 }
 
 function getModelPath(): string {
-  return path.join(__dirname, '../../resources/whisper/models/ggml-large-v3-turbo-q8_0.bin')
+  return path.join(__dirname, '../../resources/whisper/models/ggml-large-v3-turbo.bin')
 }
 
 function millisecondsToFrames(ms: number): number {
@@ -45,13 +45,48 @@ interface TransformedSegment {
 }
 
 function transformWhisperOutput(whisperJson: WhisperOutput): TransformedSegment[] {
-  return whisperJson.transcription
-    .filter((segment) => segment.text.trim().length > 0)
-    .map((segment) => ({
-      text: segment.text.trim(),
-      startFrame: millisecondsToFrames(segment.offsets.from),
-      endFrame: millisecondsToFrames(segment.offsets.to)
-    }))
+  const result: TransformedSegment[] = []
+
+  for (const seg of whisperJson.transcription) {
+    const text = seg.text.trim()
+    if (!text) continue
+
+    const words = text.split(/\s+/).filter(Boolean)
+    if (words.length === 0) continue
+
+    const start = millisecondsToFrames(seg.offsets.from)
+    const end = millisecondsToFrames(seg.offsets.to)
+    const duration = Math.max(1, end - start)
+
+    // split into 1–3 word chunks
+    const chunks: string[][] = []
+    for (let i = 0; i < words.length; i += 3) {
+      chunks.push(words.slice(i, i + 3))
+    }
+
+    // distribute time proportionally per word (NOT per chunk)
+    const framesPerWord = duration / words.length
+
+    let currentFrame = start
+    const overlap = 2
+
+    for (const chunk of chunks) {
+      const chunkFrames = framesPerWord * chunk.length
+
+      const startFrame = currentFrame
+      const endFrame = startFrame + chunkFrames
+
+      result.push({
+        text: chunk.join(' '),
+        startFrame: Math.round(startFrame),
+        endFrame: Math.round(endFrame)
+      })
+
+      currentFrame = endFrame - overlap
+    }
+  }
+
+  return result
 }
 
 async function transcribeAudioFile(
@@ -71,29 +106,20 @@ async function transcribeAudioFile(
     const args = [
       '-m',
       modelPath,
-
       '-f',
       audioPath,
-
       '-l',
       'en',
 
       '--beam-size',
-      '5',
-
-      '--best-of',
-      '5',
-
+      '8', // or 10 if you can afford slower inference
       '--temperature',
       '0',
 
-      '--no-fallback',
-
-      '--max-len',
-      '1',
+      // IMPORTANT: keep fallback enabled (default behavior)
+      // so DO NOT use --no-fallback
 
       '--output-json',
-
       '-of',
       outputPath.replace('.json', '')
     ]
