@@ -1,3 +1,80 @@
-export async function transcribeClips(clipsFolder: string): Promise<string> {
-  return 'transcribedClips'
+import { spawn } from 'child_process'
+import fs from 'fs/promises'
+import path from 'path'
+
+function getBinaryPath(): string {
+  if (process.platform === 'darwin') {
+    return path.join(__dirname, '../../resources/whisper/mac/whisper-cli')
+  }
+  if (process.platform === 'win32') {
+    return path.join(__dirname, '../../resources/whisper/window/whisper-cli.exe')
+  }
+  throw new Error(`Unsupported platform: ${process.platform}`)
+}
+
+function getModelPath(): string {
+  return path.join(__dirname, '../../resources/whisper/models/ggml-base.bin')
+}
+
+async function transcribeAudioFile(
+  audioPath: string,
+  outputPath: string,
+  binaryPath: string,
+  modelPath: string
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const args = [
+      '-m',
+      modelPath,
+      '-f',
+      audioPath,
+      '-osrt',
+      '-of',
+      outputPath.replace('.srt', '')
+    ]
+
+    const whisperProcess = spawn(binaryPath, args)
+
+    let stderr = ''
+
+    whisperProcess.stderr.on('data', (data) => {
+      stderr += data.toString()
+    })
+
+    whisperProcess.on('close', (code) => {
+      if (code === 0) {
+        resolve()
+      } else {
+        reject(new Error(`Whisper process exited with code ${code}: ${stderr}`))
+      }
+    })
+
+    whisperProcess.on('error', (err) => {
+      reject(new Error(`Failed to start whisper process: ${err.message}`))
+    })
+  })
+}
+
+export async function transcribeClips(audiosFolder: string): Promise<string> {
+  const transcriptsFolder = path.join(audiosFolder, '..', 'transcripts')
+
+  await fs.mkdir(transcriptsFolder, { recursive: true })
+
+  const binaryPath = getBinaryPath()
+  const modelPath = getModelPath()
+
+  const files = await fs.readdir(audiosFolder)
+
+  const wavFiles = files.filter((file) => path.extname(file).toLowerCase() === '.wav')
+
+  for (const wavFile of wavFiles) {
+    const audioPath = path.join(audiosFolder, wavFile)
+
+    const transcriptFileName = path.basename(wavFile, '.wav') + '.srt'
+    const transcriptPath = path.join(transcriptsFolder, transcriptFileName)
+
+    await transcribeAudioFile(audioPath, transcriptPath, binaryPath, modelPath)
+  }
+
+  return transcriptsFolder
 }

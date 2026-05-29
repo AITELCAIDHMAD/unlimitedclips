@@ -10,8 +10,10 @@ async function extractAudio(inputPath: string, outputPath: string): Promise<void
   return new Promise((resolve, reject) => {
     ffmpeg(inputPath)
       .noVideo()
-      .audioCodec('libmp3lame')
-      .format('mp3')
+      .audioCodec('pcm_s16le')
+      .audioFrequency(16000)
+      .audioChannels(1)
+      .format('wav')
       .on('end', () => resolve())
       .on('error', reject)
       .save(outputPath)
@@ -19,7 +21,7 @@ async function extractAudio(inputPath: string, outputPath: string): Promise<void
 }
 
 export async function getAudios(clipsFolder: string): Promise<string> {
-  const audioFolder = path.join(clipsFolder, 'audio')
+  const audioFolder = path.join(clipsFolder, '..', 'audios')
 
   // Create audio folder if it doesn't exist
   await fs.mkdir(audioFolder, { recursive: true })
@@ -35,7 +37,7 @@ export async function getAudios(clipsFolder: string): Promise<string> {
   for (const file of videoFiles) {
     const inputPath = path.join(clipsFolder, file)
 
-    const outputFileName = path.basename(file, path.extname(file)) + '.mp3'
+    const outputFileName = path.basename(file, path.extname(file)) + '.wav'
 
     const outputPath = path.join(audioFolder, outputFileName)
 

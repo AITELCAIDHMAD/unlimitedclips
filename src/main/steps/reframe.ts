@@ -6,7 +6,7 @@ import path from 'path'
 ffmpeg.setFfmpegPath(ffmpegInstaller.path)
 
 export async function reframeClips(clipsFolder: string): Promise<string> {
-  const outputFolder = path.join(clipsFolder, 'reframed')
+  const outputFolder = path.join(clipsFolder, '..', 'reframed')
 
   // create output folder
   if (!fs.existsSync(outputFolder)) {

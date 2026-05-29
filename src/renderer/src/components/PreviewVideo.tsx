@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import { Select } from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useAppStore } from '@renderer/context/zustend'
 import { getVideoUrl } from '@renderer/utils'
 import { Download, Loader2 } from 'lucide-react'
@@ -55,22 +55,34 @@ export function PreviewVideo({ clipsFolder }: { clipsFolder: string }): React.JS
 
   return (
     <div className="space-y-[24px]">
-      {/* Platform Selector */}
-      <div className="space-y-[8px]">
 
-        <Select
-          value={platform}
-          onValueChange={(value: Platform) => setPlatform(value)}
-        />
-
-      </div>
 
       {/* iPhone Frames Horizontal Scroll */}
       <div className="space-y-[12px]">
         <div className="flex items-center justify-between">
-          <h3 className="text-[14px] font-medium">
-            Preview - {platformStyles[platform].name}
-          </h3>
+          <div className="flex items-center gap-2 w-full">
+            <span className="text-sm font-medium">
+              Clips Preview
+            </span>
+
+            <Select
+              value={platform}
+              onValueChange={(value: Platform) => setPlatform(value)}
+            >
+              <SelectTrigger className="w-[140px] h-8">
+                <SelectValue
+                  placeholder="Select a platform"
+                  className="text-sm font-medium"
+                />
+              </SelectTrigger>
+
+              <SelectContent>
+                <SelectItem value="tiktok">TikTok</SelectItem>
+                <SelectItem value="instagram">Instagram</SelectItem>
+                <SelectItem value="youtube">YouTube</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
           {availableClips > 0 && (
             <Button
               onClick={handleDownloadAll}
@@ -83,7 +95,7 @@ export function PreviewVideo({ clipsFolder }: { clipsFolder: string }): React.JS
           )}
         </div>
         <div className="overflow-x-auto overflow-y-hidden pb-[16px]">
-          <div className="flex gap-[24px] w-max">
+          <div className="flex gap-[24px] w-max m-[20px]">
             {frames.map((clip, index) => (
               <IPhoneFrame
                 key={index}

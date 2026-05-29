@@ -19,7 +19,7 @@ function ProjectsPage(_props: ProjectsPageProps): React.JSX.Element {
   const [currentPath, setCurrentPath] = useState<string | null>(null)
   const [items, setItems] = useState<ProjectType[]>([])
   const [pathHistory, setPathHistory] = useState<Array<{ name: string; path: string | null }>>([
-    { name: 'Home', path: null }
+    { name: 'Library', path: null }
   ])
   const [previewFile, setPreviewFile] = useState<ProjectType | null>(null)
   const [audioFile, setAudioFile] = useState<ProjectType | null>(null)
@@ -98,8 +98,8 @@ function ProjectsPage(_props: ProjectsPageProps): React.JSX.Element {
     <div className="flex flex-col gap-[16px]">
       {/* Header */}
       <div className="flex flex-col gap-[8px]">
-        <h1 className="text-[32px] font-bold">File Browser</h1>
-        <p className="text-[14px] text-muted-foreground">Browse and manage your media files</p>
+        <h1 className="text-[32px] font-bold">Library</h1>
+        <p className="text-[14px] text-muted-foreground">Browse and manage your Generated Clips</p>
       </div>
 
       {/* Breadcrumb */}

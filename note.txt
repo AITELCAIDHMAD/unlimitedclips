@@ -2,3 +2,10 @@ landing pages: 4
 
 
 21-27 white simple
+
+
+git clone https://github.com/ggml-org/whisper.cpp
+cd whisper.cpp
+
+cmake -B build
+cmake --build build -j

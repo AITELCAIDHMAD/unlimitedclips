@@ -30,13 +30,15 @@ function HomePage(_props: HomePageProps): React.JSX.Element {
   return (
     <div className="space-y-[24px]">
       <div>
-        <h2 className="text-[20px] font-semibold mb-[8px]">Generate Clips</h2>
+        <h2 className="text-[20px] font-semibold mb-[8px]">Generate New Clips</h2>
         <p className="text-[14px] text-muted-foreground">
           Choose a video file from your computer or provide a URL to get started.
         </p>
       </div>
 
       <UploadVideo onWorkFinished={setClipsFolder} />
+
+      <div className="border-t border-border"></div>
       <PreviewVideo clipsFolder={clipsFolder || ''} />
     </div>
   )

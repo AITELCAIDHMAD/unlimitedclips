@@ -4,13 +4,12 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-  SidebarTrigger,
+  SidebarTrigger
 } from '@/components/ui/sidebar'
 
 import { useAppStore } from '@renderer/context/zustend'
@@ -99,18 +98,17 @@ function App(): React.JSX.Element {
           </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
-              <SidebarGroupLabel>Navigation</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
                     <SidebarMenuButton
                       asChild
-                      tooltip="Generate Clips"
+                      tooltip="New Clips"
                       isActive={location.pathname === '/'}
                     >
                       <NavLink to="/">
                         <Video />
-                        <span>Generate Clips</span>
+                        <span>New Clips</span>
                       </NavLink>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -118,12 +116,12 @@ function App(): React.JSX.Element {
                   <SidebarMenuItem>
                     <SidebarMenuButton
                       asChild
-                      tooltip="Projects"
-                      isActive={location.pathname === '/projects'}
+                      tooltip="Library"
+                      isActive={location.pathname === '/library'}
                     >
-                      <NavLink to="/projects">
+                      <NavLink to="/library">
                         <FileText />
-                        <span>Projects</span>
+                        <span>Library</span>
                       </NavLink>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -186,7 +184,7 @@ function App(): React.JSX.Element {
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/videos" element={<VideosPage />} />
-                <Route path="/projects" element={<ProjectsPage />} />
+                <Route path="/library" element={<ProjectsPage />} />
                 <Route path="/license" element={<LicensePage />} />
                 <Route path="/settings" element={<SettingsPage />} />
                 <Route path="/support" element={<SupportPage />} />

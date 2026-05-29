@@ -121,7 +121,7 @@ export function UploadVideo({
   return (
     <div className="space-y-[12px]">
       {/* Unified Upload and URL Input */}
-      <div className="space-y-[12px] shadow-md rounded-lg p-[16px] border border-border">
+      <div className="space-y-[12px] shadow-lg rounded-lg p-[16px] border border-border">
         {/* Upload Section */}
         <div className="border border-dashed border-border rounded-md p-[16px] text-center">
           <div className="flex flex-col items-center gap-[8px]">
