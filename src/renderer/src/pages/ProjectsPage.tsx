@@ -23,10 +23,10 @@ function ProjectsPage(_props: ProjectsPageProps): React.JSX.Element {
   ])
   const [previewFile, setPreviewFile] = useState<ProjectType | null>(null)
   const [audioFile, setAudioFile] = useState<ProjectType | null>(null)
-
+  const [assFile, setAssFile] = useState<ProjectType | null>(null)
   const [jsonFile, setJsonFile] = useState<ProjectType | null>(null)
   const [jsonContent, setJsonContent] = useState<string>('')
-
+  const [assContent, setAssContent] = useState<string>('')
   useEffect(() => {
     loadDirectory(currentPath)
   }, [currentPath])
@@ -37,6 +37,13 @@ function ProjectsPage(_props: ProjectsPageProps): React.JSX.Element {
     }
   }, [jsonFile])
 
+
+  useEffect(() => {
+    if (assFile) {
+      loadAssContent(assFile.path)
+    }
+  }, [assFile])
+
   const loadJsonContent = async (path: string): Promise<void> => {
     try {
       const content = await window.api.readFile(path)
@@ -45,6 +52,16 @@ function ProjectsPage(_props: ProjectsPageProps): React.JSX.Element {
     } catch (error) {
       console.error('Error loading JSON file:', error)
       setJsonContent('Error loading JSON file')
+    }
+  }
+
+  const loadAssContent = async (path: string): Promise<void> => {
+    try {
+      const content = await window.api.readFile(path)
+      setAssContent(content)
+    } catch (error) {
+      console.error('Error loading ASS file:', error)
+      setAssContent('Error loading ASS file')
     }
   }
 
@@ -75,6 +92,8 @@ function ProjectsPage(_props: ProjectsPageProps): React.JSX.Element {
       setAudioFile(item)
     } else if (item.name.endsWith('.json')) {
       setJsonFile(item)
+    } else if (item.name.endsWith('.ass')) {
+      setAssFile(item)
     }
   }
 
@@ -113,10 +132,15 @@ function ProjectsPage(_props: ProjectsPageProps): React.JSX.Element {
     if (item.name.endsWith('.mp3') || item.name.endsWith('.wav')) {
       return <FileAudio className="h-[20px] w-[20px] text-green-500" />
     }
-    // json file
+    // json or ass file
     if (item.name.endsWith('.json')) {
       return <FileText className="h-[20px] w-[20px] text-gray-500" />
     }
+    if (item.name.endsWith('.ass')) {
+      return <FileText className="h-[20px] w-[20px] text-gray-500" />
+    }
+
+
     return <File className="h-[20px] w-[20px] text-gray-500" />
   }
 
@@ -243,6 +267,39 @@ function ProjectsPage(_props: ProjectsPageProps): React.JSX.Element {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+
+
+
+      {/* ASS Viewer Modal */}
+      <Dialog open={!!assFile} onOpenChange={(open) => !open && setAssFile(null)}>
+        <DialogContent onClose={() => setAssFile(null)} className="max-w-[90vw] w-[1200px]">
+          <DialogHeader>
+            <DialogTitle>{assFile?.name}</DialogTitle>
+          </DialogHeader>
+          <DialogBody>
+            {assFile && (
+              <div className="w-full">
+                <pre className="bg-gray-900 text-white rounded-lg p-[16px] overflow-auto max-h-[60vh] text-[13px]">
+                  {assContent}
+                </pre>
+                <div className="text-[12px] text-muted-foreground mt-[12px]">
+                  {formatSize(assFile.size)} • {formatDate(assFile.updatedAt)}
+                </div>
+              </div>
+            )}
+          </DialogBody>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => {
+              setAssFile(null)
+              setAssContent('')
+            }}>
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
 
       {/* Audio Player Modal */}
       <Dialog open={!!audioFile} onOpenChange={(open) => !open && setAudioFile(null)}>

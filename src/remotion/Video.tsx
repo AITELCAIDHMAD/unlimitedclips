@@ -1,7 +1,24 @@
 import React from "react";
-import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
+import {
+    AbsoluteFill,
+    interpolate,
+    OffthreadVideo,
+    staticFile,
+    useCurrentFrame,
+} from "remotion";
 
-export const Video = ({ captions }) => {
+interface Caption {
+    text: string;
+    startFrame: number;
+    endFrame: number;
+}
+
+interface VideoProps {
+    captions: Caption[];
+    videoSrc: string;
+}
+
+export const Video: React.FC<VideoProps> = ({ captions, videoSrc }) => {
     const frame = useCurrentFrame();
 
     const active = captions.find(
@@ -9,31 +26,49 @@ export const Video = ({ captions }) => {
     );
 
     return (
-        <AbsoluteFill
-            style={{
-                backgroundColor: "black",
-                justifyContent: "center",
-                alignItems: "center",
-                display: "flex",
-            }}
-        >
-            <div
+        <AbsoluteFill>
+            {/* Actual video */}
+            <OffthreadVideo
+                src={staticFile(videoSrc)}
+                volume={1}
                 style={{
-                    color: "white",
-                    fontSize: 90,
-                    fontWeight: 900,
-                    textAlign: "center",
-                    transform: active
-                        ? `scale(${interpolate(
-                            frame,
-                            [active.startFrame, active.endFrame],
-                            [1, 1.2]
-                        )})`
-                        : "scale(1)",
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                }}
+            />
+
+            {/* Captions overlay */}
+            <AbsoluteFill
+                style={{
+                    justifyContent: "center",
+                    alignItems: "center",
+                    display: "flex",
+                    pointerEvents: "none",
                 }}
             >
-                {active?.text ?? ""}
-            </div>
+                {active && (
+                    <div
+                        style={{
+                            color: "white",
+                            fontSize: 90,
+                            fontWeight: 900,
+                            textAlign: "center",
+                            textShadow: "0 0 20px rgba(0,0,0,0.9)",
+                            padding: "0 40px",
+                            maxWidth: "90%",
+                            transform: `scale(${interpolate(
+                                frame,
+                                [active.startFrame, active.startFrame + 5, active.endFrame - 5, active.endFrame],
+                                [0.9, 1, 1, 0.9]
+                            )})`,
+                            transition: "transform 0.2s ease",
+                        }}
+                    >
+                        {active.text}
+                    </div>
+                )}
+            </AbsoluteFill>
         </AbsoluteFill>
     );
 };

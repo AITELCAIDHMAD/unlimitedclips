@@ -1,9 +1,9 @@
 // register ipc handler
 import { ipcMain } from 'electron'
 import { getAudios } from './audio'
+import { generateCaptions } from './caption'
 import { copyFileToAppStorage } from './copyVideo'
 import { generateRandomClips } from './cut'
-import { generateCaptions } from './remotion'
 import { transcribeClips } from './Transcript'
 
 export function setupStartWorkHandler(): void {

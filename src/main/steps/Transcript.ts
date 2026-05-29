@@ -15,7 +15,7 @@ function getBinaryPath(): string {
 }
 
 function getModelPath(): string {
-  return path.join(__dirname, '../../resources/whisper/models/ggml-small-q8_0.bin')
+  return path.join(__dirname, '../../resources/whisper/models/ggml-large-v3-turbo-q8_0.bin')
 }
 
 function millisecondsToFrames(ms: number): number {
@@ -61,6 +61,13 @@ async function transcribeAudioFile(
   modelPath: string
 ): Promise<void> {
   return new Promise((resolve, reject) => {
+    console.log('transcribeAudioFile has been started', {
+      audioPath,
+      outputPath,
+      binaryPath,
+      modelPath
+    })
+
     const args = [
       '-m',
       modelPath,
