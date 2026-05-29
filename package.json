@@ -5,6 +5,22 @@
   "main": "./out/main/main.js",
   "author": "example.com",
   "homepage": "https://electron-vite.org",
+  "extraResources": [
+    {
+      "from": "resources/whisper",
+      "to": "whisper"
+    },
+    {
+      "from": "remotion",
+      "to": "remotion"
+    }
+  ],
+  "mac": {
+    "target": "dmg"
+  },
+  "win": {
+    "target": "nsis"
+  },
   "scripts": {
     "format": "prettier --write .",
     "lint": "eslint --cache .",
@@ -40,6 +56,7 @@
     "react-player": "^3.4.0",
     "react-router-dom": "^7.15.1",
     "react-tooltip": "^6.0.4",
+    "remotion": "^4.0.469",
     "sonner": "^2.0.7",
     "vaul": "^1.1.2",
     "zod": "^4.4.3",
@@ -65,8 +82,8 @@
     "eslint-plugin-react-refresh": "^0.4.24",
     "postcss": "^8.5.15",
     "prettier": "^3.7.4",
-    "react": "^19.2.1",
-    "react-dom": "^19.2.1",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
     "tailwind-merge": "^3.6.0",
     "tailwindcss": "^3.4.19",
     "tailwindcss-animate": "^1.0.7",

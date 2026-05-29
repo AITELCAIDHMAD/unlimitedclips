@@ -28,9 +28,9 @@ async function transcribeAudioFile(
       modelPath,
       '-f',
       audioPath,
-      '-osrt',
+      '--output-json',
       '-of',
-      outputPath.replace('.srt', '')
+      outputPath.replace('.json', '')
     ]
 
     const whisperProcess = spawn(binaryPath, args)
@@ -70,7 +70,7 @@ export async function transcribeClips(audiosFolder: string): Promise<string> {
   for (const wavFile of wavFiles) {
     const audioPath = path.join(audiosFolder, wavFile)
 
-    const transcriptFileName = path.basename(wavFile, '.wav') + '.srt'
+    const transcriptFileName = path.basename(wavFile, '.wav') + '.json'
     const transcriptPath = path.join(transcriptsFolder, transcriptFileName)
 
     await transcribeAudioFile(audioPath, transcriptPath, binaryPath, modelPath)

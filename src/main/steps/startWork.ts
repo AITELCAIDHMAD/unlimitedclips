@@ -4,7 +4,7 @@ import { getAudios } from './audio'
 import { copyFileToAppStorage } from './copyVideo'
 import { generateRandomClips } from './cut'
 import { reframeClips } from './reframe'
-import { generateSubtitles } from './subTitle'
+import { generateCaptions } from './remotion'
 import { transcribeClips } from './Transcript'
 
 export function setupStartWorkHandler(): void {
@@ -32,7 +32,7 @@ export async function startWork(sourcePath: string): Promise<string> {
   const transcribedClips = await transcribeClips(audios)
 
   // step 5: Generate subtitles
-  const subtitles = await generateSubtitles(transcribedClips)
+  const subtitles = await generateCaptions(transcribedClips)
 
   return subtitles
 }
