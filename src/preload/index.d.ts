@@ -13,6 +13,7 @@ declare global {
       listProjects: () => Promise<ProjectType[]>
       listDirectory: (dirPath: string) => Promise<ProjectType[]>
       readFile: (filePath: string) => Promise<string>
+      chat: (message: string) => Promise<string>
     }
   }
 }

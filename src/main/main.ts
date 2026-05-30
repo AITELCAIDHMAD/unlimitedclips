@@ -3,6 +3,7 @@ import path, { join } from 'path'
 import icon from '../../resources/icon.png?asset'
 import './autoUpdate'
 import { setupListProjectsHandler } from './projects'
+import { setupChatHandler } from './steps/LLM'
 import { setupNotifyHandler } from './steps/notify'
 import { setupStartWorkHandler } from './steps/startWork'
 
@@ -66,6 +67,7 @@ app.whenReady().then(() => {
   setupNotifyHandler()
   setupStartWorkHandler()
   setupListProjectsHandler()
+  setupChatHandler()
   createWindow()
 
   app.on('activate', function () {
