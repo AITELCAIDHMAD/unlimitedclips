@@ -1,9 +1,11 @@
 import { BookmarkIcon, HomeIcon, MessageCircleIcon, PlusIcon, UserIcon } from 'lucide-react';
-import React, { ReactNode } from 'react';
+import React from 'react';
 
 interface TikTokFrameProps {
     videoSrc?: string;
-    children?: ReactNode;
+    muted?: boolean;
+    loop?: boolean;
+    autoplay?: boolean;
     username?: string;
     caption?: string;
     audioName?: string;
@@ -16,7 +18,9 @@ interface TikTokFrameProps {
 
 export const TikTokFrame: React.FC<TikTokFrameProps> = ({
     videoSrc,
-    children,
+    muted = true,
+    loop = false,
+    autoplay = false,
     username = 'username',
     caption = 'Check out this amazing video! 🎥✨ #fyp #viral',
     audioName = 'Original Sound',
@@ -79,11 +83,11 @@ export const TikTokFrame: React.FC<TikTokFrameProps> = ({
 
                     {/* Video Content Area */}
                     <div className="absolute inset-0 bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400">
-                        {children || (
-                            <div className="w-full h-full flex items-center justify-center text-white text-2xl font-semibold">
-                                <video src={videoSrc} className="w-full h-full object-cover" controls />
-                            </div>
-                        )}
+
+                        <div className="w-full h-full flex items-center justify-center text-white text-2xl font-semibold">
+                            <video src={videoSrc} className="w-full h-full object-cover" controls muted={muted} loop={loop} autoPlay={autoplay} />
+                        </div>
+
                     </div>
 
                     {/* Right Side Action Buttons */}

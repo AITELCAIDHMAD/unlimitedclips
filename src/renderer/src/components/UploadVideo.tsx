@@ -168,7 +168,7 @@ export function UploadVideo({
 
       {/* Video Preview */}
 
-      <div className="space-y-[12px] max-w-[1/2] mx-auto">
+      <div className="space-y-[12px] max-w-[80%] mx-auto">
         <div className="space-y-[8px]">
           {!workStarted && <label className="text-[14px] font-medium">Preview</label>}
 

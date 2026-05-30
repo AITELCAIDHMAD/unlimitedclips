@@ -99,7 +99,7 @@ export function ClipsPreview({ clipsFolder }: { clipsFolder: string }): React.JS
         <div className="overflow-x-auto overflow-y-hidden pb-[16px]">
           <div className="flex gap-[24px] w-max m-[20px]">
             {frames.map((_, index) => (
-              <div onClick={() => handleFrameClick(videoClips[index], index)}>
+              <div className="cursor-pointer" onClick={() => handleFrameClick(videoClips[index], index)}>
                 {platform === 'instagram' && (<InstagramFrame
                   key={index}
                   videoSrc={getVideoUrl(videoClips[index])}

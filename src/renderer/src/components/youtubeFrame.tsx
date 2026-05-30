@@ -1,9 +1,11 @@
 import { HomeIcon, PlusIcon } from 'lucide-react';
-import React, { ReactNode } from 'react';
+import React from 'react';
 
 interface YoutubeFrameProps {
     videoSrc?: string;
-    children?: ReactNode;
+    muted?: boolean;
+    loop?: boolean;
+    autoplay?: boolean;
     channelName?: string;
     title?: string;
     views?: string;
@@ -16,7 +18,9 @@ interface YoutubeFrameProps {
 
 export const YoutubeFrame: React.FC<YoutubeFrameProps> = ({
     videoSrc,
-    children,
+    muted = true,
+    loop = false,
+    autoplay = false,
     channelName = 'ChannelName',
     title = 'Amazing Short Video! 🎥',
     views = '1.2M views',
@@ -93,11 +97,11 @@ export const YoutubeFrame: React.FC<YoutubeFrameProps> = ({
 
                     {/* Video Content Area */}
                     <div className="absolute inset-0 bg-black">
-                        {children || (
-                            <div className="w-full h-full flex items-center justify-center text-white text-2xl font-semibold">
-                                <video src={videoSrc} className="w-full h-full object-cover" controls />
-                            </div>
-                        )}
+
+                        <div className="w-full h-full flex items-center justify-center text-white text-2xl font-semibold">
+                            <video src={videoSrc} className="w-full h-full object-cover" controls muted={muted} loop={loop} autoPlay={autoplay} />
+                        </div>
+
                     </div>
 
                     {/* Right Side Action Buttons */}
@@ -190,11 +194,10 @@ export const YoutubeFrame: React.FC<YoutubeFrameProps> = ({
                                 </div>
                                 <span className="text-gray-300 text-xs">{views}</span>
                             </div>
-                            <button className={`px-4 py-2 rounded-full text-sm font-semibold ${
-                                isSubscribed 
-                                    ? 'bg-gray-600 text-white' 
-                                    : 'bg-white text-black'
-                            }`}>
+                            <button className={`px-4 py-2 rounded-full text-sm font-semibold ${isSubscribed
+                                ? 'bg-gray-600 text-white'
+                                : 'bg-white text-black'
+                                }`}>
                                 {isSubscribed ? 'Subscribed' : 'Subscribe'}
                             </button>
                         </div>

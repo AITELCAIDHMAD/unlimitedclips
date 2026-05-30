@@ -3,6 +3,9 @@ import React, { ReactNode } from 'react';
 
 interface InstagramFrameProps {
     videoSrc?: string;
+    muted?: boolean;
+    loop?: boolean;
+    autoplay?: boolean;
     children?: ReactNode;
     username?: string;
     caption?: string;
@@ -14,7 +17,10 @@ interface InstagramFrameProps {
 
 export const InstagramFrame: React.FC<InstagramFrameProps> = ({
     videoSrc,
-    children,
+    muted = true,
+    loop = false,
+    autoplay = false,
+
     username = 'username',
     caption = 'Check out this amazing video! 🎥✨',
     audioName = 'Original Audio',
@@ -25,7 +31,7 @@ export const InstagramFrame: React.FC<InstagramFrameProps> = ({
     return (
         <div className="flex items-center justify-center  p-8">
             {/* iPhone 17 Frame */}
-            <div className="relative w-[400px] h-[800px] bg-black rounded-[60px] shadow-2xl border-[14px] border-gray-900 overflow-hidden">
+            <div className="relative w-[300px] h-[600px] bg-black rounded-[60px] shadow-2xl border-[14px] border-gray-900 overflow-hidden">
                 {/* Dynamic Island / Notch */}
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[150px] h-[37px] bg-black rounded-b-[20px] z-50"></div>
 
@@ -94,11 +100,11 @@ export const InstagramFrame: React.FC<InstagramFrameProps> = ({
 
                     {/* Video Content Area */}
                     <div className="absolute inset-0 bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400">
-                        {children || (
-                            <div className="w-full h-full flex items-center justify-center text-white text-2xl font-semibold">
-                                <video src={videoSrc} className="w-full h-full object-cover" controls playsInline />
-                            </div>
-                        )}
+
+                        <div className="w-full h-full flex items-center justify-center text-white text-2xl font-semibold">
+                            <video src={videoSrc} className="w-full h-full object-cover" controls playsInline muted={muted} loop={loop} autoPlay={autoplay} />
+                        </div>
+
                     </div>
 
                     {/* Right Side Action Buttons */}
