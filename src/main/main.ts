@@ -7,6 +7,11 @@ import { setupChatHandler } from './steps/LLM'
 import { setupNotifyHandler } from './steps/notify'
 import { setupStartWorkHandler } from './steps/startWork'
 
+// name the process
+app.setName('Unlimited Clips')
+
+process.title = 'Unlimited Clips'
+
 function createWindow(): void {
   const isDev = !app.isPackaged
 
