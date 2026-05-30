@@ -56,96 +56,102 @@ export function ClipsPreview({ clipsFolder }: { clipsFolder: string }): React.JS
   }
 
   return (
-    <div className="space-y-[24px]">
+    <>
+      <div className="space-y-[24px]">
 
 
-      {/* iPhone Frames Horizontal Scroll */}
-      <div className="space-y-[12px]">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 w-full">
-            <span className="text-sm font-medium">
-              Clips Preview
-            </span>
+        {/* iPhone Frames Horizontal Scroll */}
+        <div className="space-y-[12px]">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 w-full">
+              <span className="text-sm font-medium">
+                Clips Preview
+              </span>
 
-            <Select
-              value={platform}
-              onValueChange={(value: Platform) => setPlatform(value)}
-            >
-              <SelectTrigger className="w-[140px] h-8">
-                <SelectValue
-                  placeholder="Select a platform"
-                  className="text-sm font-medium"
-                />
-              </SelectTrigger>
+              <Select
+                value={platform}
+                onValueChange={(value: Platform) => setPlatform(value)}
+              >
+                <SelectTrigger className="w-[140px] h-8">
+                  <SelectValue
+                    placeholder="Select a platform"
+                    className="text-sm font-medium"
+                  />
+                </SelectTrigger>
 
-              <SelectContent>
-                <SelectItem value="tiktok">TikTok</SelectItem>
-                <SelectItem value="instagram">Instagram</SelectItem>
-                <SelectItem value="youtube">YouTube</SelectItem>
-              </SelectContent>
-            </Select>
+                <SelectContent>
+                  <SelectItem value="tiktok">TikTok</SelectItem>
+                  <SelectItem value="instagram">Instagram</SelectItem>
+                  <SelectItem value="youtube">YouTube</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {availableClips > 0 && (
+              <Button
+                onClick={handleDownloadAll}
+                disabled={isDownloadingAll}
+                size="sm"
+              >
+                <Download className="h-[16px] w-[16px] mr-[8px]" />
+                {isDownloadingAll ? 'Downloading...' : `Download All (${availableClips})`}
+              </Button>
+            )}
           </div>
-          {availableClips > 0 && (
-            <Button
-              onClick={handleDownloadAll}
-              disabled={isDownloadingAll}
-              size="sm"
-            >
-              <Download className="h-[16px] w-[16px] mr-[8px]" />
-              {isDownloadingAll ? 'Downloading...' : `Download All (${availableClips})`}
-            </Button>
-          )}
-        </div>
-        <div className="overflow-x-auto overflow-y-hidden pb-[16px]">
-          <div className="flex gap-[24px] w-max m-[20px]">
-            {frames.map((_, index) => (
-              <div className="cursor-pointer" onClick={() => handleFrameClick(videoClips[index], index)}>
-                {platform === 'instagram' && (<InstagramFrame
-                  key={index}
-                  videoSrc={getVideoUrl(videoClips[index])}
-                  username="username"
-                  caption="caption"
-                  audioName="audioName"
-                  likes="1.2M"
-                  isLiked={false}
-                  verified={false}
-                />
-                )}
-                {platform === 'tiktok' && (<TikTokFrame
-                  key={index}
-                  videoSrc={getVideoUrl(videoClips[index])}
-                  username="username"
-                  caption="caption"
-                  audioName="audioName"
-                  likes="1.2M"
-                  isLiked={false}
-                  verified={false}
-                />
-                )}
+          <div className="overflow-x-auto overflow-y-hidden pb-[16px]">
+            <div className="flex gap-[24px] w-max m-[20px]">
+              {frames.map((_, index) => (
+                <div className="cursor-pointer" onClick={() => handleFrameClick(videoClips[index], index)}>
+                  {platform === 'instagram' && (<InstagramFrame
+                    key={index}
+                    videoSrc={getVideoUrl(videoClips[index])}
+                    username="username"
+                    caption="caption"
+                    audioName="audioName"
+                    likes="1.2M"
+                    isLiked={false}
+                    verified={false}
+                  />
+                  )}
+                  {platform === 'tiktok' && (<TikTokFrame
+                    key={index}
+                    videoSrc={getVideoUrl(videoClips[index])}
+                    username="username"
+                    caption="caption"
+                    audioName="audioName"
+                    likes="1.2M"
+                    isLiked={false}
+                    verified={false}
+                  />
+                  )}
 
 
-                {platform === 'youtube' && (<YoutubeFrame
-                  key={index}
-                  videoSrc={getVideoUrl(videoClips[index])}
-                  channelName="channelName"
-                  title="title"
-                  views="1.2M"
-                  likes="1.2M"
-                  isLiked={false}
-                  isDisliked={false}
-                  isSubscribed={false}
-                  verified={false}
-                />)}
-              </div>
-            ))}
+                  {platform === 'youtube' && (<YoutubeFrame
+                    key={index}
+                    videoSrc={getVideoUrl(videoClips[index])}
+                    channelName="channelName"
+                    title="title"
+                    views="1.2M"
+                    likes="1.2M"
+                    isLiked={false}
+                    isDisliked={false}
+                    isSubscribed={false}
+                    verified={false}
+                  />)}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
+
       </div>
+
+
 
       {selectedClip && (
         <PreviewClipModal selectedClip={selectedClip} setSelectedClip={setSelectedClip} platform={platform as Platform} />
       )}
-    </div>
+
+    </>
   )
 }
 

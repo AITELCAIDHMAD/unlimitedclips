@@ -31,7 +31,7 @@ export const InstagramFrame: React.FC<InstagramFrameProps> = ({
     return (
         <div className="flex items-center justify-center  p-8">
             {/* iPhone 17 Frame */}
-            <div className="relative w-[300px] h-[600px] bg-black rounded-[60px] shadow-2xl border-[14px] border-gray-900 overflow-hidden">
+            <div className="relative w-[390px] h-[750px] bg-black rounded-[60px] shadow-2xl border-[14px] border-gray-900 overflow-hidden">
                 {/* Dynamic Island / Notch */}
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[150px] h-[37px] bg-black rounded-b-[20px] z-50"></div>
 

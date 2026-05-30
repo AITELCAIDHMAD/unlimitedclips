@@ -4,7 +4,8 @@ import { TikTokFrame } from '@renderer/components/TiktokFrame'
 import InstagramFrame from '@renderer/components/instagramFrame'
 import YoutubeFrame from '@renderer/components/youtubeFrame'
 import { getVideoUrl } from '@renderer/utils'
-import { Download } from 'lucide-react'
+import { Download, X } from 'lucide-react'
+import { useState } from 'react'
 
 type Platform = 'tiktok' | 'instagram' | 'youtube'
 
@@ -14,7 +15,8 @@ interface PreviewClipProps {
     platform: Platform
 }
 
-export function PreviewClipModal({ selectedClip, setSelectedClip, platform }: PreviewClipProps): React.JSX.Element {
+export function PreviewClipModal({ selectedClip, setSelectedClip, platform: initialPlatform }: PreviewClipProps): React.JSX.Element {
+    const [selectedPlatform, setSelectedPlatform] = useState<Platform>(initialPlatform)
 
     const handleDownload = async (): Promise<void> => {
         if (!selectedClip || !selectedClip.src) return
@@ -27,13 +29,47 @@ export function PreviewClipModal({ selectedClip, setSelectedClip, platform }: Pr
     }
     return (
         <Dialog open={!!selectedClip} onOpenChange={(open) => !open && setSelectedClip(null)}>
-            <DialogContent onClose={() => setSelectedClip(null)} className="w-[900px] h-screen   p-0 m-0">
+            <DialogContent onClose={() => setSelectedClip(null)} className="w-screen h-screen max-w-none max-h-screen p-0 m-0 flex flex-col">
 
-                {/* Top Bar with Close and Download Buttons */}
-                <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between p-4 pr-16 bg-gradient-to-b from-black/50 to-transparent">
-                    <DialogTitle className="text-white text-lg font-semibold">
-                        Clip {selectedClip?.index} Preview
-                    </DialogTitle>
+                {/* Top Bar with Title, Platform Selector, Download and Close Buttons */}
+                <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between p-4 bg-gradient-to-b from-black/70 to-transparent">
+                    <div className="flex items-center gap-4">
+                        <DialogTitle className="text-white text-lg font-semibold">
+                            Clip {selectedClip?.index} Preview
+                        </DialogTitle>
+
+                        {/* Platform Selector */}
+                        <div className="flex items-center gap-2 bg-black/50 rounded-lg p-1">
+                            <Button
+                                onClick={() => setSelectedPlatform('tiktok')}
+                                className={`${selectedPlatform === 'tiktok'
+                                        ? 'bg-white text-black dark:bg-white dark:text-black'
+                                        : 'bg-transparent text-white hover:bg-white/20'
+                                    } transition-all`}
+                            >
+                                TikTok
+                            </Button>
+                            <Button
+                                onClick={() => setSelectedPlatform('instagram')}
+                                className={`${selectedPlatform === 'instagram'
+                                        ? 'bg-white text-black dark:bg-white dark:text-black'
+                                        : 'bg-transparent text-white hover:bg-white/20'
+                                    } transition-all`}
+                            >
+                                Instagram
+                            </Button>
+                            <Button
+                                onClick={() => setSelectedPlatform('youtube')}
+                                className={`${selectedPlatform === 'youtube'
+                                        ? 'bg-white text-black dark:bg-white dark:text-black'
+                                        : 'bg-transparent text-white hover:bg-white/20'
+                                    } transition-all`}
+                            >
+                                YouTube
+                            </Button>
+                        </div>
+                    </div>
+
                     <div className="flex items-center gap-2">
                         {selectedClip?.src && (
                             <Button
@@ -44,15 +80,20 @@ export function PreviewClipModal({ selectedClip, setSelectedClip, platform }: Pr
                                 Download
                             </Button>
                         )}
-
+                        <Button
+                            onClick={() => setSelectedClip(null)}
+                            className="bg-white/90 hover:bg-white text-black dark:bg-white/90 dark:hover:bg-white dark:text-black"
+                        >
+                            <X className="h-5 w-5" />
+                        </Button>
                     </div>
                 </div>
 
-                <DialogBody className="flex flex-col items-center justify-center w-full h-full p-0">
+                <DialogBody className="flex flex-col items-center justify-center w-full h-full flex-1 p-0">
 
                     <>
 
-                        {platform === 'instagram' && (
+                        {selectedPlatform === 'instagram' && (
                             <InstagramFrame
                                 videoSrc={getVideoUrl(selectedClip?.src || '')}
                                 muted={false}
@@ -64,7 +105,7 @@ export function PreviewClipModal({ selectedClip, setSelectedClip, platform }: Pr
                                 verified={false}
                             />
                         )}
-                        {platform === 'tiktok' && (
+                        {selectedPlatform === 'tiktok' && (
                             <TikTokFrame
                                 videoSrc={getVideoUrl(selectedClip?.src || '')}
                                 muted={false}
@@ -76,7 +117,7 @@ export function PreviewClipModal({ selectedClip, setSelectedClip, platform }: Pr
                                 verified={false}
                             />
                         )}
-                        {platform === 'youtube' && (
+                        {selectedPlatform === 'youtube' && (
                             <YoutubeFrame
                                 videoSrc={getVideoUrl(selectedClip?.src || '')}
                                 muted={false}
