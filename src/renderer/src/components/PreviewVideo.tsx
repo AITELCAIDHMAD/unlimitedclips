@@ -7,6 +7,8 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { PreviewClip } from '../modals/previewClip'
 import InstagramFrame from './instagramFrame'
+import TikTokFrame from './TiktokFrame'
+import { YoutubeFrame } from './youtubeFrame'
 
 
 
@@ -98,8 +100,9 @@ export function PreviewVideo({ clipsFolder }: { clipsFolder: string }): React.JS
         <div className="overflow-x-auto overflow-y-hidden pb-[16px]">
           <div className="flex gap-[24px] w-max m-[20px]">
             {frames.map((clip, index) => (
-              <InstagramFrame
+              platform === 'instagram' ? <InstagramFrame
                 key={index}
+                videoSrc={getVideoUrl(videoClips[index])}
                 username="username"
                 caption="caption"
                 audioName="audioName"
@@ -107,6 +110,28 @@ export function PreviewVideo({ clipsFolder }: { clipsFolder: string }): React.JS
                 isLiked={false}
                 verified={false}
               />
+                : platform === 'tiktok' ? <TikTokFrame
+                  key={index}
+                  videoSrc={getVideoUrl(videoClips[index])}
+                  username="username"
+                  caption="caption"
+                  audioName="audioName"
+                  likes="1.2M"
+                  isLiked={false}
+                  verified={false}
+                />
+                  : <YoutubeFrame
+                    key={index}
+                    videoSrc={getVideoUrl(videoClips[index])}
+                    channelName="channelName"
+                    title="title"
+                    views="1.2M"
+                    likes="1.2M"
+                    isLiked={false}
+                    isDisliked={false}
+                    isSubscribed={false}
+                    verified={false}
+                  />
             ))}
           </div>
         </div>

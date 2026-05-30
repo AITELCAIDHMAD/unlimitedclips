@@ -12,7 +12,7 @@ function HomePage(_props: HomePageProps): React.JSX.Element {
   const setWorkStarted = useAppStore((state) => state.setWorkStarted)
 
 
-  const [clipsFolder, setClipsFolder] = useState<string | null>(null)
+  const [clipsFolder, setClipsFolder] = useState<string | null>("/Users/hmad/Library/Application Support/unlimitedclips/projects/2026-05-30T11-21-29-169Z_alex.mp4/captioned")
 
   const handleVideoSelect = (path: string): void => {
     setSelectedVideo(path);

@@ -1,6 +1,8 @@
+import { HeartIcon, HomeIcon, PlusIcon, SearchIcon, UserIcon } from 'lucide-react';
 import React, { ReactNode } from 'react';
 
 interface InstagramFrameProps {
+    videoSrc?: string;
     children?: ReactNode;
     username?: string;
     caption?: string;
@@ -11,6 +13,7 @@ interface InstagramFrameProps {
 }
 
 export const InstagramFrame: React.FC<InstagramFrameProps> = ({
+    videoSrc,
     children,
     username = 'username',
     caption = 'Check out this amazing video! 🎥✨',
@@ -93,7 +96,7 @@ export const InstagramFrame: React.FC<InstagramFrameProps> = ({
                     <div className="absolute inset-0 bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400">
                         {children || (
                             <div className="w-full h-full flex items-center justify-center text-white text-2xl font-semibold">
-                                Your Video Here
+                                <video src={videoSrc} className="w-full h-full object-cover" controls />
                             </div>
                         )}
                     </div>
@@ -173,37 +176,30 @@ export const InstagramFrame: React.FC<InstagramFrameProps> = ({
                     <div className="absolute bottom-0 left-0 right-0 h-[90px] bg-black border-t border-gray-800 z-40">
                         <div className="flex items-center justify-around pt-2 pb-6">
                             {/* Home */}
-                            <button className="flex flex-col items-center gap-1">
-                                <svg className="w-7 h-7" viewBox="0 0 24 24" fill="white">
-                                    <path d="M9.005 16.545a2.997 2.997 0 012.997-2.997h0A2.997 2.997 0 0115 16.545V22h7V11.543L12 2 2 11.543V22h7.005z" fill="none" stroke="currentColor" strokeLinejoin="round" strokeWidth="2" />
-                                </svg>
+                            <button className="flex flex-col items-center gap-1 text-white">
+                                <HomeIcon size={24} />
                             </button>
 
                             {/* Search */}
                             <button className="flex flex-col items-center gap-1">
-                                <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
-                                    <circle cx="11" cy="11" r="8" />
-                                    <path d="M21 21l-4.35-4.35" />
-                                </svg>
+                                <SearchIcon size={24} color="white" />
                             </button>
 
-                            {/* Reels (Active) */}
+
+                            {/* + plus button */}
                             <button className="flex flex-col items-center gap-1">
-                                <svg className="w-7 h-7" viewBox="0 0 24 24" fill="white">
-                                    <path fillRule="evenodd" clipRule="evenodd" d="M1.5 6a2.5 2.5 0 012.5-2.5h16A2.5 2.5 0 0122.5 6v12a2.5 2.5 0 01-2.5 2.5H4A2.5 2.5 0 011.5 18V6zm6.5 5.5v5L14.5 14 8 11.5z" />
-                                </svg>
+                                <PlusIcon size={24} color="white" />
                             </button>
 
-                            {/* Shop */}
+
+                            {/* + Heart button */}
                             <button className="flex flex-col items-center gap-1">
-                                <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
-                                    <path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.5 5.5M17 13l1.5 5.5M9.5 21a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM17.5 21a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
-                                </svg>
+                                <HeartIcon size={24} color="white" />
                             </button>
 
                             {/* Profile */}
                             <button className="flex flex-col items-center gap-1">
-                                <div className="w-7 h-7 rounded-full border-2 border-gray-400 bg-gradient-to-br from-blue-400 to-purple-600"></div>
+                                <UserIcon size={24} color="white" />
                             </button>
                         </div>
                     </div>
