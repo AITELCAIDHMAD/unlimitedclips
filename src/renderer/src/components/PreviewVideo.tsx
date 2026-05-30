@@ -6,6 +6,7 @@ import { Download, Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { PreviewClip } from '../modals/previewClip'
+import InstagramFrame from './instagramFrame'
 
 
 
@@ -19,7 +20,7 @@ const platformStyles: Record<Platform, { aspectRatio: string; name: string }> = 
 }
 
 export function PreviewVideo({ clipsFolder }: { clipsFolder: string }): React.JSX.Element {
-  const [platform, setPlatform] = useState<Platform>('tiktok')
+  const [platform, setPlatform] = useState<Platform>('instagram')
   const [selectedClip, setSelectedClip] = useState<{ src: string | null; index: number } | null>(null)
   const [isDownloadingAll, setIsDownloadingAll] = useState(false)
 
@@ -97,12 +98,14 @@ export function PreviewVideo({ clipsFolder }: { clipsFolder: string }): React.JS
         <div className="overflow-x-auto overflow-y-hidden pb-[16px]">
           <div className="flex gap-[24px] w-max m-[20px]">
             {frames.map((clip, index) => (
-              <IPhoneFrame
+              <InstagramFrame
                 key={index}
-                videoSrc={clip}
-                index={index + 1}
-                aspectRatio={platformStyles[platform].aspectRatio}
-                onClick={() => handleFrameClick(clip, index + 1)}
+                username="username"
+                caption="caption"
+                audioName="audioName"
+                likes="1.2M"
+                isLiked={false}
+                verified={false}
               />
             ))}
           </div>

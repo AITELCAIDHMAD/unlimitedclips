@@ -36,6 +36,8 @@ function HomePage(_props: HomePageProps): React.JSX.Element {
         </p>
       </div>
 
+
+
       <UploadVideo onWorkFinished={setClipsFolder} />
 
       <div className="border-t border-border"></div>
