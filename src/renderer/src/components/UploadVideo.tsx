@@ -5,7 +5,7 @@ import { AlertCircle, Link as LinkIcon, Play, Upload, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 
-import ReactPlayer from 'react-player'
+import VimeoPreview from './VimeoPreview'
 
 export function UploadVideo({
   onWorkFinished
@@ -168,24 +168,14 @@ export function UploadVideo({
 
       {/* Video Preview */}
 
-      <div className="space-y-[12px] max-w-[800px] mx-auto">
+      <div className="space-y-[12px] max-w-[1/2] mx-auto">
         <div className="space-y-[8px]">
           {!workStarted && <label className="text-[14px] font-medium">Preview</label>}
 
           <div id="video-preview" className="relative rounded-lg overflow-hidden bg-black border border-border">
-            <ReactPlayer
-
+            <VimeoPreview
+              videoSrc={getVideoUrl(currentVideoPath || 'https://www.youtube.com/watch?v=d9mWh03Z0SA')}
               key={currentVideoPath}
-              src={(getVideoUrl(currentVideoPath || 'https://www.youtube.com/watch?v=d9mWh03Z0SA'))}
-              controls
-              width="100%"
-              height="500px"
-              autoPlay={true}
-              muted={true}
-              loop={true}
-              onError={(e) => {
-                console.error('Video error:', e)
-              }}
             />
 
             {/* Progress overlay when work is started */}

@@ -6,3 +6,4 @@ out
 *.log*
 whisper.cpp
 resources/whisper/models/*.bin
+resources/llm

@@ -1,5 +1,5 @@
 import { UploadVideo } from '@/components/UploadVideo'
-import { PreviewVideo } from '@renderer/components/PreviewVideo'
+import { ClipsPreview } from '@renderer/components/ClipsPreview'
 import { useAppStore } from '@renderer/context/zustend'
 import { useState } from 'react'
 
@@ -41,7 +41,7 @@ function HomePage(_props: HomePageProps): React.JSX.Element {
       <UploadVideo onWorkFinished={setClipsFolder} />
 
       <div className="border-t border-border"></div>
-      <PreviewVideo clipsFolder={clipsFolder || ''} />
+      <ClipsPreview clipsFolder={clipsFolder || ''} />
     </div>
   )
 }

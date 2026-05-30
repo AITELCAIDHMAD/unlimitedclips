@@ -6,7 +6,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const llama = await getLlama()
 const model = await llama.loadModel({
-  modelPath: path.join(__dirname, '../../resources/llm/Meta-Llama-3.1-8B-Instruct.Q4_K_M.gguf')
+  modelPath: path.join(__dirname, '../../resources/llm/qwen2.5-3b-instruct-q4_k_m.gguf')
 })
 const context = await model.createContext()
 const session = new LlamaChatSession({
