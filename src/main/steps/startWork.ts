@@ -4,21 +4,33 @@ import { getAudios } from './audio'
 import { generateCaptions } from './caption'
 import { copyFileToAppStorage } from './copyVideo'
 import { generateRandomClips } from './cut'
+import { downloadVideoFromUrl } from './download'
 import { reframeClips } from './reframe'
 import { transcribeClips } from './Transcript'
 
 export function setupStartWorkHandler(): void {
-  ipcMain.handle('start-work', async (_, sourcePath: string) => {
-    return await startWork(sourcePath)
+  ipcMain.handle('start-work', async (_, sourcePath: string, from: 'url' | 'file') => {
+    return await startWork(sourcePath, from)
   })
 }
 
-export async function startWork(sourcePath: string): Promise<string> {
+export async function startWork(sourcePath: string, from: 'url' | 'file'): Promise<string> {
   const startTime = Date.now()
   console.log('startWork has been started')
 
+  // step 0: download video from url
+
+  let videoSourcePath: string | null = sourcePath
+
+  if (from === 'url') {
+    const downloadVideo = await downloadVideoFromUrl(sourcePath)
+    if (downloadVideo) {
+      videoSourcePath = downloadVideo
+    }
+  }
+
   // step 1: copy video to app storage
-  const { videoPath, projectFolderPath } = copyFileToAppStorage(sourcePath)
+  const { videoPath, projectFolderPath } = copyFileToAppStorage(videoSourcePath)
 
   const copyVideoTime = Date.now()
   console.log(`Copy video time: ${copyVideoTime - startTime}ms`)

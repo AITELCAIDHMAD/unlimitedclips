@@ -7,7 +7,7 @@ declare global {
     api: {
       notify: () => Promise<void>
       selectVideoFile: () => Promise<string | null>
-      startWork: (sourcePath: string) => Promise<string>
+      startWork: (sourcePath: string, from: 'url' | 'file') => Promise<string>
       downloadVideo: (sourcePath: string) => Promise<boolean>
       downloadMultipleVideos: (filePaths: string[]) => Promise<string | null>
       listProjects: () => Promise<ProjectType[]>

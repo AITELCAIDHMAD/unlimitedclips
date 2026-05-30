@@ -1,50 +1,42 @@
-import { dialog, ipcMain } from 'electron'
-import fs from 'fs/promises'
+import { spawn } from 'child_process'
+import { app } from 'electron'
+import fs from 'fs'
+import os from 'os'
 import path from 'path'
 
-export function setupDownloadVideoHandler(): void {
-  ipcMain.handle('download-video', async (_, sourcePath) => {
-    return await downloadVideo(sourcePath)
-  })
+function getYtDlpPath() {
+  if (os.platform() === 'win32') {
+    return path.join(__dirname, '../../resources/yt/window.exe')
+  }
 
-  // multiple files
-  ipcMain.handle('download-multiple-videos', async (_, filePaths) => {
-    return await downloadMultipleVideos(filePaths)
-  })
+  if (os.platform() === 'darwin') {
+    return path.join(__dirname, '../../resources/yt/mac')
+  }
+
+  throw new Error('Unsupported platform')
 }
 
-export async function downloadVideo(sourcePath: string): Promise<boolean> {
-  const result = await dialog.showSaveDialog({
-    defaultPath: path.basename(sourcePath)
+export async function downloadVideoFromUrl(url: string): Promise<string | null> {
+  const ytDlp = getYtDlpPath()
+  const outputDir = path.join(app.getPath('userData'), 'downloads')
+
+  if (!fs.existsSync(outputDir)) {
+    fs.mkdirSync(outputDir, { recursive: true })
+  }
+
+  const child = spawn(ytDlp, [url, '-o', path.join(outputDir, '%(title)s.%(ext)s')])
+
+  child.stdout.on('data', (data) => {
+    console.log(data.toString())
   })
 
-  if (result.canceled) {
-    return false
-  }
-
-  await fs.copyFile(sourcePath, result.filePath)
-
-  return true
-}
-
-export async function downloadMultipleVideos(filePaths: string[]): Promise<string | null> {
-  const result = await dialog.showOpenDialog({
-    properties: ['openDirectory']
+  child.stderr.on('data', (data) => {
+    console.log(data.toString())
   })
 
-  if (result.canceled) {
-    return ''
-  }
+  child.on('close', (code) => {
+    console.log('Finished:', code)
+  })
 
-  const destinationFolder = result.filePaths[0]
-
-  for (const filePath of filePaths) {
-    const fileName = path.basename(filePath)
-
-    const destination = path.join(destinationFolder, fileName)
-
-    await fs.copyFile(filePath, destination)
-  }
-
-  return destinationFolder
+  return path.join(outputDir, '%(title)s.%(ext)s')
 }

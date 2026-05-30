@@ -31,7 +31,7 @@ export function UploadVideo({
     document?.getElementById('clips-preview')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 
 
-    window.api.startWork(currentVideoPath || '')
+    window.api.startWork(currentVideoPath || '', currentVideoPath?.startsWith('http') ? 'url' : 'file')
       .then((clipsFolder) => {
         setWorkStarted(false);
         onWorkFinished(clipsFolder)

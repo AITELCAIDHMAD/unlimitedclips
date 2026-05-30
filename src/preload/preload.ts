@@ -4,7 +4,8 @@ import { contextBridge, ipcRenderer } from 'electron'
 const api = {
   selectVideoFile: (): Promise<string | null> => ipcRenderer.invoke('select-video-file'),
   notify: (): Promise<void> => ipcRenderer.invoke('notify'),
-  startWork: (sourcePath: string): Promise<string> => ipcRenderer.invoke('start-work', sourcePath),
+  startWork: (sourcePath: string, from: 'url' | 'file'): Promise<string> =>
+    ipcRenderer.invoke('start-work', sourcePath, from),
   downloadVideo: (sourcePath: string): Promise<boolean> =>
     ipcRenderer.invoke('download-video', sourcePath),
   downloadMultipleVideos: (filePaths: string[]): Promise<string | null> =>
